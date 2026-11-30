@@ -111,6 +111,44 @@
       }
     };
 
+    // =========================================================================
+    // ЗАГЛУШКИ ДЛЯ ПОДКЛЮЧЕНИЯ РЕАЛЬНЫХ КАТАЛОГОВ МАГАЗИНОВ (API / ПАРСЕРЫ)
+    // Вставьте сюда URL-адреса ваших эндпоинтов, которые возвращают JSON с ценами
+    // и наличием товаров по городу/магазину.
+    // Ожидаемый формат ответа от каждого catalogUrl (GET):
+    // {
+    //   "storeId": "pyaterochka",
+    //   "updatedAt": "2026-11-30T12:00:00Z",
+    //   "items": [
+    //     { "name": "Куриное филе", "price": 75, "unit": "180 г", "inStock": true, "promoLabel": "Акция −30%" }
+    //   ]
+    // }
+    // =========================================================================
+    // =========================================================================
+    // ЕДИНАЯ ТОЧКА ПОДКЛЮЧЕНИЯ AI-ПОИСКА АССОРТИМЕНТА, ЦЕН И АКЦИЙ
+    // Вставьте сюда ссылку на ваш Cloudflare Worker (например:
+    // 'https://smartmeal-api.ваш-ник.workers.dev'), и все магазины
+    // автоматически начнут подтягивать живые цены и акции по вашим координатам!
+    // =========================================================================
+    const AI_CATALOG_ENDPOINT = ''; // <-- ВСТАВЬТЕ СЮДА ССЫЛКУ НА ВАШ CLOUDFLARE WORKER
+    const AI_CATALOG_API_KEY  = ''; // <-- Опционально: свой секретный ключ доступа к Worker
+
+    const STORE_CATALOG_SOURCES = {
+      pyaterochka: { name: 'Пятёрочка',     catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      magnit:      { name: 'Магнит',        catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      perekrestok: { name: 'Перекрёсток',   catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      lenta:       { name: 'Лента',         catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      vkusvill:    { name: 'ВкусВилл',      catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      dixy:        { name: 'Дикси',         catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      azbuka:      { name: 'Азбука Вкуса',  catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      okey:        { name: 'О’КЕЙ',         catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      monetka:     { name: 'Монетка',       catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      'mariya-ra': { name: 'Мария-Ра',      catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      yarche:      { name: 'Ярче!',         catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      bahetle:     { name: 'Бахетле',       catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      tabris:      { name: 'Табрис',        catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true }
+    };
+
     const ALL_STORE_NAMES = {
       pyaterochka: 'Пятёрочка',
       magnit: 'Магнит',
@@ -142,7 +180,7 @@
 
     const RECIPES_CATALOG = [
       {
-        id: 'r1',
+        id: 'r1', batchCookable: false, servGrams: 320,
         title: 'Овсяная каша с яблоком и корицей',
         mealType: 'Завтрак',
         cookTime: '10 мин',
@@ -168,7 +206,7 @@
         ]
       },
       {
-        id: 'r2',
+        id: 'r2', batchCookable: true, batchDays: 2, servGrams: 360,
         title: 'Куриное филе с гречкой и овощами',
         mealType: 'Обед',
         cookTime: '25 мин',
@@ -194,7 +232,7 @@
         ]
       },
       {
-        id: 'r3',
+        id: 'r3', batchCookable: true, batchDays: 2, servGrams: 380,
         title: 'Запечённый минтай с картофелем',
         mealType: 'Ужин',
         cookTime: '35 мин',
@@ -220,7 +258,7 @@
         ]
       },
       {
-        id: 'r4',
+        id: 'r4', batchCookable: true, batchDays: 2, servGrams: 260,
         title: 'Творожная запеканка без муки',
         mealType: 'Завтрак',
         cookTime: '30 мин',
@@ -245,7 +283,7 @@
         ]
       },
       {
-        id: 'r5',
+        id: 'r5', batchCookable: true, batchDays: 3, servGrams: 380,
         title: 'Крем-суп из тыквы и моркови',
         mealType: 'Обед',
         cookTime: '25 мин',
@@ -270,7 +308,7 @@
         ]
       },
       {
-        id: 'r6',
+        id: 'r6', batchCookable: false, servGrams: 260,
         title: 'Хрустящие куриные наггетсы в аэрогриле',
         mealType: 'Ужин',
         cookTime: '18 мин',
@@ -294,7 +332,7 @@
         ]
       },
       {
-        id: 'r7',
+        id: 'r7', batchCookable: true, batchDays: 3, servGrams: 390,
         title: 'Плов с курицей и специями в мультиварке',
         mealType: 'Ужин',
         cookTime: '35 мин',
@@ -319,7 +357,7 @@
         ]
       },
       {
-        id: 'r8',
+        id: 'r8', batchCookable: false, servGrams: 240,
         title: 'Омлет с томатами и зеленью',
         mealType: 'Завтрак',
         cookTime: '12 мин',
@@ -344,7 +382,7 @@
         ]
       },
       {
-        id: 'r9',
+        id: 'r9', batchCookable: true, batchDays: 3, servGrams: 370,
         title: 'Макароны с тушёной говядиной и томатами',
         mealType: 'Обед',
         cookTime: '28 мин',
@@ -368,7 +406,7 @@
         ]
       },
       {
-        id: 'r10',
+        id: 'r10', batchCookable: false, servGrams: 230,
         title: 'Салат с тунцом, яйцом и огурцом',
         mealType: 'Перекус',
         cookTime: '10 мин',
@@ -392,7 +430,7 @@
         ]
       },
       {
-        id: 'r11',
+        id: 'r11', batchCookable: false, servGrams: 250,
         title: 'Быстрый рисовый пудинг в микроволновке',
         mealType: 'Перекус',
         cookTime: '8 мин',
@@ -422,10 +460,14 @@
     const state = {
       activeTab: 'profile',
       city: 'Москва',
+      userCoords: null, // { lat, lon }
       locationStatus: 'Город по умолчанию: Москва',
       isLocating: false,
+      lastSyncSignature: '',
       selectedStores: ['pyaterochka', 'magnit', 'perekrestok'],
-      weeklyBudget: 3500,
+      householdSize: 2,
+      batchCooking: true,
+      weeklyBudget: 4500,
       mealsPerDay: 3,
       allergens: ['Орехи'],
       dislikesInput: 'сельдерей, кинза',
@@ -434,6 +476,9 @@
       pantryInput: '',
       weekPlan: [],
       purchasedIds: {},
+      liveCatalogByStore: {}, // { [storeId]: { status: 'stub'|'loading'|'live'|'error', updatedAt, itemsMap: { [lowerName]: { price, inStock, promoLabel } } } }
+      isSyncingCatalogs: false,
+      lastCatalogSyncText: 'Цены: демо-база (заглушки API)',
       activeRecipeModal: null, // { dayIdx, mealIdx, recipe, completedSteps: [] }
       timers: {} // key: `${recipeId}_${stepIdx}` -> { remaining, running, intervalId }
     };
@@ -447,6 +492,164 @@
 
     function getAvailableStoresForCity() {
       return CITIES_DATA[state.city]?.stores || CITIES_DATA['Москва'].stores;
+    }
+
+    // =========================================================================
+    // СЕРВИС СИНХРОНИЗАЦИИ ЦЕН И НАЛИЧИЯ ИЗ КАТАЛОГОВ МАГАЗИНОВ
+    // =========================================================================
+    function collectNeededItemsByStore() {
+      const byStore = {};
+      state.weekPlan.forEach((day) => {
+        day.meals.forEach((m) => {
+          const rec = m.recipe;
+          if (!rec) return;
+          const storeId = state.selectedStores.includes(rec.promoStore)
+            ? rec.promoStore
+            : (state.selectedStores[0] || rec.promoStore);
+          if (!byStore[storeId]) byStore[storeId] = new Set();
+          rec.ingredients.forEach((ing) => {
+            if (!isIngredientInPantry(ing.name)) {
+              byStore[storeId].add(ing.name);
+            }
+          });
+        });
+      });
+      return byStore;
+    }
+
+    async function fetchStoreCatalogStub(storeId, city, neededItems = []) {
+      const cfg = STORE_CATALOG_SOURCES[storeId];
+      // Если ссылка AI_CATALOG_ENDPOINT ещё не указана — возвращаем статус заглушки и используем локальные цены
+      if (!cfg || !cfg.enabled || !cfg.catalogUrl || !cfg.catalogUrl.trim()) {
+        return {
+          storeId,
+          status: 'stub',
+          updatedAt: null,
+          items: []
+        };
+      }
+
+      const url = new URL(cfg.catalogUrl, window.location.origin);
+      url.searchParams.set('city', city);
+      url.searchParams.set('storeId', storeId);
+      if (state.userCoords) {
+        url.searchParams.set('lat', String(state.userCoords.lat));
+        url.searchParams.set('lon', String(state.userCoords.lon));
+      }
+      if (neededItems.length > 0) {
+        url.searchParams.set('items', neededItems.join(','));
+      }
+
+      const headers = { 'Accept': 'application/json' };
+      if (cfg.apiKey) {
+        headers['Authorization'] = `Bearer ${cfg.apiKey}`;
+      }
+
+      const response = await fetch(url.toString(), { method: 'GET', headers });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} для магазина ${storeId}`);
+      }
+      const payload = await response.json();
+      return {
+        storeId,
+        status: 'live',
+        updatedAt: payload.updatedAt || new Date().toISOString(),
+        items: Array.isArray(payload.items) ? payload.items : []
+      };
+    }
+
+    async function syncSelectedStoresCatalogs(force = false) {
+      const neededByStore = collectNeededItemsByStore();
+      const storesToSync = Array.from(new Set([...state.selectedStores, ...Object.keys(neededByStore)]));
+      const sig = JSON.stringify({
+        city: state.city,
+        coords: state.userCoords,
+        stores: storesToSync,
+        items: Object.fromEntries(Object.entries(neededByStore).map(([k, v]) => [k, Array.from(v).sort()]))
+      });
+
+      if (!force && sig === state.lastSyncSignature) return;
+      state.lastSyncSignature = sig;
+
+      state.isSyncingCatalogs = true;
+      state.lastCatalogSyncText = 'Авто-поиск акций, цен и наличия рядом...';
+      render();
+
+      let liveCount = 0;
+      let stubCount = 0;
+      let errorCount = 0;
+
+      await Promise.all(
+        storesToSync.map(async (storeId) => {
+          try {
+            const itemsList = neededByStore[storeId] ? Array.from(neededByStore[storeId]) : [];
+            const res = await fetchStoreCatalogStub(storeId, state.city, itemsList);
+            const itemsMap = {};
+            res.items.forEach((it) => {
+              if (it && it.name) {
+                itemsMap[it.name.trim().toLowerCase()] = {
+                  price: typeof it.price === 'number' ? it.price : null,
+                  inStock: it.inStock !== false,
+                  promoLabel: it.promoLabel || null,
+                  discountPct: typeof it.discountPct === 'number' ? it.discountPct : null
+                };
+              }
+            });
+            state.liveCatalogByStore[storeId] = {
+              status: res.status,
+              updatedAt: res.updatedAt,
+              itemsMap
+            };
+            if (res.status === 'live') liveCount += 1;
+            else stubCount += 1;
+          } catch (err) {
+            errorCount += 1;
+            state.liveCatalogByStore[storeId] = {
+              status: 'error',
+              updatedAt: null,
+              itemsMap: {}
+            };
+          }
+        })
+      );
+
+      state.isSyncingCatalogs = false;
+      const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      if (liveCount > 0) {
+        state.lastCatalogSyncText = `Live-цены и акции: ${liveCount} маг. (${timeStr})`;
+      } else if (errorCount > 0) {
+        state.lastCatalogSyncText = `Ошибка API (${errorCount}), активен резервный прайс`;
+      } else {
+        state.lastCatalogSyncText = `Заглушки каталогов (${stubCount} маг.) • вставьте AI_CATALOG_ENDPOINT`;
+      }
+      render();
+    }
+
+    // Получает актуальную цену и наличие ингредиента из live-каталога магазина (с откатом на базовую цену)
+    function resolveIngredientOffer(ing, storeId) {
+      const storeCatalog = state.liveCatalogByStore[storeId];
+      if (storeCatalog && storeCatalog.status === 'live') {
+        const lowerIng = ing.name.trim().toLowerCase();
+        const exact = storeCatalog.itemsMap[lowerIng];
+        const partialKey = exact
+          ? lowerIng
+          : Object.keys(storeCatalog.itemsMap).find((k) => lowerIng.includes(k) || k.includes(lowerIng));
+        const match = exact || (partialKey ? storeCatalog.itemsMap[partialKey] : null);
+        if (match) {
+          return {
+            price: match.price !== null ? match.price : ing.price,
+            inStock: match.inStock,
+            promoLabel: match.promoLabel,
+            isLive: true
+          };
+        }
+      }
+      return {
+        price: ing.price,
+        inStock: true,
+        promoLabel: null,
+        isLive: false
+      };
     }
 
     function isRecipeAllowed(recipe) {
@@ -495,6 +698,19 @@
       return scored[0].recipe;
     }
 
+    function scaleAmountString(amountStr, mult) {
+      if (!mult || mult === 1) return amountStr;
+      const numMatch = amountStr.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+      if (!numMatch) return `${amountStr} ×${mult}`;
+      const rawNum = parseFloat(numMatch[1].replace(',', '.'));
+      const unit = numMatch[2];
+      const scaled = rawNum * mult;
+      const formatted = Number.isInteger(scaled)
+        ? String(scaled)
+        : scaled.toFixed(1).replace(/\.0$/, '').replace('.', ',');
+      return unit ? `${formatted} ${unit}` : formatted;
+    }
+
     function generateWeekPlan() {
       const slots = state.mealsPerDay === 4
         ? ['Завтрак', 'Обед', 'Перекус', 'Ужин']
@@ -502,18 +718,59 @@
         ? ['Обед', 'Ужин']
         : ['Завтрак', 'Обед', 'Ужин'];
 
-      const plan = DAYS_RU.map((dayName, dayIdx) => {
-        const usedToday = [];
-        const meals = slots.map((slot, mIdx) => {
+      const plan = DAYS_RU.map((dayName) => ({
+        dayName,
+        meals: slots.map((slot) => ({ slot, recipe: null, isLeftover: false, cookBatchDays: 1, batchId: null }))
+      }));
+
+      // Сначала раскладываем блюда с готовкой впрок (кастрюля / противень на 2-3 дня)
+      if (state.batchCooking) {
+        const batchCandidates = RECIPES_CATALOG.filter(r => isRecipeAllowed(r) && r.batchCookable);
+        const targetSlots = ['Обед', 'Ужин'].filter(s => slots.includes(s));
+
+        targetSlots.forEach((slot, sIdx) => {
+          const slotIdx = slots.indexOf(slot);
+          let dayCursor = sIdx === 0 ? 0 : 1;
+          const usedBatchIds = [];
+
+          while (dayCursor < DAYS_RU.length) {
+            const rec = pickMealForSlot(slot, usedBatchIds, null);
+            if (!rec || !batchCandidates.some(b => b.id === rec.id)) break;
+            usedBatchIds.push(rec.id);
+
+            const span = Math.min(rec.batchDays || 2, DAYS_RU.length - dayCursor);
+            const batchId = `batch_${slot}_${dayCursor}_${rec.id}`;
+
+            for (let k = 0; k < span; k++) {
+              plan[dayCursor + k].meals[slotIdx] = {
+                slot,
+                recipe: rec,
+                isLeftover: k > 0,
+                cookBatchDays: span,
+                batchId
+              };
+            }
+            dayCursor += span;
+          }
+        });
+      }
+
+      // Дозаполняем остальные слоты (завтраки, перекусы и свободные обеды/ужины)
+      plan.forEach((day, dayIdx) => {
+        const usedToday = day.meals.filter(m => m.recipe).map(m => m.recipe.id);
+        day.meals.forEach((m, mIdx) => {
+          if (m.recipe) return;
           const preferApp = state.appliances[(dayIdx + mIdx) % state.appliances.length];
-          const rec = pickMealForSlot(slot, usedToday, preferApp);
+          const rec = pickMealForSlot(m.slot, usedToday, preferApp);
           usedToday.push(rec.id);
-          return {
-            slot,
-            recipe: rec
+          day.meals[mIdx] = {
+            slot: m.slot,
+            recipe: rec,
+            isLeftover: false,
+            cookBatchDays: 1,
+            batchId: `single_${dayIdx}_${mIdx}_${rec.id}`
           };
         });
-        return { dayName, meals };
       });
 
       state.weekPlan = plan;
@@ -524,17 +781,77 @@
       const day = state.weekPlan[dayIdx];
       if (!day) return;
       const currentMeal = day.meals[mealIdx];
-      const excludeIds = day.meals.map(m => m.recipe.id);
+      const excludeIds = day.meals.map(m => m.recipe?.id).filter(Boolean);
       const nextRecipe = pickMealForSlot(currentMeal.slot, excludeIds);
-      day.meals[mealIdx] = {
-        ...currentMeal,
-        recipe: nextRecipe
-      };
+
+      if (state.batchCooking && currentMeal.batchId) {
+        const targetBatchId = currentMeal.batchId;
+        const canBatch = !!nextRecipe.batchCookable;
+        let firstBatchCell = null;
+        let countInBatch = 0;
+
+        state.weekPlan.forEach((d, dI) => {
+          d.meals.forEach((cell, mI) => {
+            if (cell.batchId === targetBatchId) {
+              if (!firstBatchCell) firstBatchCell = { dI, mI };
+              countInBatch += 1;
+            }
+          });
+        });
+
+        if (canBatch && countInBatch > 1) {
+          state.weekPlan.forEach((d) => {
+            d.meals.forEach((cell, idx) => {
+              if (cell.batchId === targetBatchId) {
+                d.meals[idx] = {
+                  ...cell,
+                  recipe: nextRecipe,
+                  isLeftover: idx > 0 && d.meals[idx] === cell ? false : cell.isLeftover,
+                  cookBatchDays: countInBatch
+                };
+              }
+            });
+          });
+          // Корректируем isLeftover для всей серии одного batchId
+          let seenFirst = false;
+          state.weekPlan.forEach((d) => {
+            d.meals.forEach((cell, idx) => {
+              if (cell.batchId === targetBatchId) {
+                d.meals[idx] = {
+                  ...cell,
+                  recipe: nextRecipe,
+                  isLeftover: seenFirst,
+                  cookBatchDays: countInBatch
+                };
+                seenFirst = true;
+              }
+            });
+          });
+        } else {
+          state.weekPlan[dayIdx].meals[mealIdx] = {
+            ...currentMeal,
+            recipe: nextRecipe,
+            isLeftover: false,
+            cookBatchDays: 1,
+            batchId: `single_${dayIdx}_${mealIdx}_${nextRecipe.id}`
+          };
+        }
+      } else {
+        day.meals[mealIdx] = {
+          ...currentMeal,
+          recipe: nextRecipe,
+          isLeftover: false,
+          cookBatchDays: 1
+        };
+      }
+
       if (state.activeRecipeModal && state.activeRecipeModal.dayIdx === dayIdx && state.activeRecipeModal.mealIdx === mealIdx) {
+        const updatedMeal = state.weekPlan[dayIdx].meals[mealIdx];
         state.activeRecipeModal = {
           dayIdx,
           mealIdx,
           recipe: nextRecipe,
+          mealMeta: updatedMeal,
           completedSteps: []
         };
       }
@@ -553,10 +870,20 @@
       const grouped = {};
       let totalCost = 0;
       let totalSavings = 0;
+      const seenBatches = new Set();
+      const people = Math.max(1, state.householdSize || 1);
 
       state.weekPlan.forEach((day, dIdx) => {
         day.meals.forEach((m, mIdx) => {
           const rec = m.recipe;
+          if (!rec) return;
+
+          // Если блюдо готовится в кастрюле/форме на несколько дней, продукты покупаем один раз на всю кастрюлю
+          const batchKey = m.batchId || `${dIdx}_${mIdx}_${rec.id}`;
+          if (seenBatches.has(batchKey)) return;
+          seenBatches.add(batchKey);
+
+          const batchMult = people * (m.cookBatchDays || 1);
           const storeId = state.selectedStores.includes(rec.promoStore)
             ? rec.promoStore
             : (state.selectedStores[0] || rec.promoStore);
@@ -564,28 +891,38 @@
 
           rec.ingredients.forEach((ing, iIdx) => {
             if (isIngredientInPantry(ing.name)) return;
-            const id = `${dIdx}_${mIdx}_${iIdx}_${ing.name}`;
+            const offer = resolveIngredientOffer(ing, storeId);
+            const id = `${batchKey}_${iIdx}_${ing.name}`;
+            const scaledPrice = Math.round(offer.price * batchMult);
+            const scaledAmount = scaleAmountString(ing.amount, batchMult);
+            const effectivePromo = offer.promoLabel || rec.promoLabel;
+
             if (!grouped[storeId]) {
               grouped[storeId] = { storeId, storeName, items: [] };
             }
-            const existing = grouped[storeId].items.find(x => x.name.toLowerCase() === ing.name.toLowerCase());
+            const existing = grouped[storeId].items.find(
+              x => x.name.toLowerCase() === ing.name.toLowerCase() && x.amount === scaledAmount
+            );
             if (existing) {
-              existing.price += ing.price;
+              existing.price += scaledPrice;
               existing.count += 1;
               existing.ids.push(id);
+              if (!offer.inStock) existing.inStock = false;
             } else {
               grouped[storeId].items.push({
                 id,
                 ids: [id],
                 name: ing.name,
-                amount: ing.amount,
-                price: ing.price,
+                amount: scaledAmount,
+                price: scaledPrice,
                 count: 1,
-                promoLabel: rec.promoLabel
+                inStock: offer.inStock,
+                isLive: offer.isLive,
+                promoLabel: m.cookBatchDays > 1 ? `На ${m.cookBatchDays} дн. • ${effectivePromo}` : effectivePromo
               });
             }
-            totalCost += ing.price;
-            totalSavings += Math.round(ing.price * 0.18);
+            totalCost += scaledPrice;
+            totalSavings += Math.round(scaledPrice * 0.18);
           });
         });
       });
@@ -644,10 +981,12 @@
           }
 
           state.city = detectedCity;
+          state.userCoords = { lat: Number(latitude.toFixed(5)), lon: Number(longitude.toFixed(5)) };
           state.selectedStores = getAvailableStoresForCity().slice(0, 3).map(s => s.id);
           state.isLocating = false;
           state.locationStatus = `GPS: ${detectedCity}${districtText}`;
           generateWeekPlan();
+          syncSelectedStoresCatalogs(true);
           render();
         },
         () => {
@@ -666,6 +1005,7 @@
         dayIdx,
         mealIdx,
         recipe: meal.recipe,
+        mealMeta: meal,
         completedSteps: []
       };
       render();
@@ -770,7 +1110,7 @@
                   >
                     <div class="min-w-0">
                       <div class="text-xs font-bold truncate">${st.name}</div>
-                      <div class="text-[10px] text-slate-500 truncate">${st.dist} • ${st.tag}</div>
+                      <div class="text-[10px] text-slate-500 truncate">${st.dist} • ${STORE_CATALOG_SOURCES[st.id]?.catalogUrl ? 'API вкл.' : 'URL заглушка'}</div>
                     </div>
                     <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center shrink-0 ml-1 ${
                       active ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-500'
@@ -805,6 +1145,24 @@
             </div>
 
             <div>
+              <span class="block text-sm font-bold text-slate-900 mb-2">Человек в семье</span>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${[1, 2, 3, 4, 5].map(cnt => `
+                  <button
+                    data-people="${cnt}"
+                    class="people-btn py-2 rounded-xl text-xs font-bold border transition ${
+                      state.householdSize === cnt
+                        ? 'bg-brand-600 text-white border-brand-600'
+                        : 'bg-slate-50 text-slate-700 border-slate-200'
+                    }"
+                  >
+                    ${cnt === 5 ? '5+' : cnt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
               <span class="block text-sm font-bold text-slate-900 mb-2">Приёмов пищи в день</span>
               <div class="grid grid-cols-3 gap-2">
                 ${[2, 3, 4].map(num => `
@@ -820,6 +1178,23 @@
                   </button>
                 `).join('')}
               </div>
+            </div>
+
+            <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-slate-900">Готовка впрок (кастрюля / форма)</div>
+                <div class="text-[11px] text-slate-500">Супы и горячее на 2–3 дня без лишней готовки</div>
+              </div>
+              <button
+                id="toggle-batch"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition shrink-0 ${
+                  state.batchCooking
+                    ? 'bg-brand-600 text-white border-brand-600'
+                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                }"
+              >
+                ${state.batchCooking ? 'Вкл' : 'Выкл'}
+              </button>
             </div>
           </div>
 
@@ -965,8 +1340,8 @@
         <div class="space-y-4 pb-6">
           <div class="flex items-center justify-between bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
             <div>
-              <div class="text-xs text-slate-500">Рацион на 7 дней • ${state.city}</div>
-              <div class="text-sm font-bold text-slate-900">${state.mealsPerDay === 4 ? '4 приёма пищи в день' : `${state.mealsPerDay} приёма пищи в день`}</div>
+              <div class="text-xs text-slate-500">Рацион на 7 дней • ${state.city} • ${state.householdSize} чел.</div>
+              <div class="text-sm font-bold text-slate-900">${state.mealsPerDay === 4 ? '4 приёма пищи в день' : `${state.mealsPerDay} приёма пищи в день`}${state.batchCooking ? ' • Впрок' : ''}</div>
             </div>
             <button
               id="btn-regen-plan"
@@ -977,7 +1352,7 @@
           </div>
 
           ${state.weekPlan.map((day, dIdx) => {
-            const dayKcal = day.meals.reduce((acc, m) => acc + m.recipe.kcal, 0);
+            const dayKcal = day.meals.reduce((acc, m) => acc + m.recipe.kcal * (state.householdSize || 1), 0);
             return `
               <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-2.5">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -1002,7 +1377,9 @@
                             <div class="min-w-0 flex-1">
                               <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700">${m.slot}</span>
-                                <span class="text-[10px] text-slate-400">• ${r.cookTime}</span>
+                                <span class="text-[10px] text-slate-400">• ${m.isLeftover ? 'Разогреть • 5 мин' : r.cookTime}</span>
+                                ${m.cookBatchDays > 1 && !m.isLeftover ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">В кастрюле на ${m.cookBatchDays} дн.</span>` : ''}
+                                ${m.isLeftover ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">Из вчерашней кастрюли</span>` : ''}
                                 ${homeCount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Дома: ${homeCount}</span>` : ''}
                               </div>
                               <div class="text-xs font-bold text-slate-900 leading-snug mt-0.5">${r.title}</div>
@@ -1050,6 +1427,21 @@
 
       return `
         <div class="space-y-4 pb-6">
+          <!-- Статус подключения каталогов магазинов -->
+          <div class="bg-white rounded-2xl px-3.5 py-2.5 shadow-sm border border-slate-100 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-slate-800 truncate">${state.lastCatalogSyncText}</div>
+              <div class="text-[10px] text-slate-400 truncate">Обновляет цены и наличие по выбранным сетям</div>
+            </div>
+            <button
+              id="btn-sync-catalogs"
+              class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-[11px] font-semibold shrink-0 transition"
+              ${state.isSyncingCatalogs ? 'disabled' : ''}
+            >
+              ${state.isSyncingCatalogs ? '⏳' : '↻ Цены'}
+            </button>
+          </div>
+
           <!-- Сводка по бюджету -->
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
             <div class="flex items-center justify-between">
@@ -1105,7 +1497,7 @@
                           }">${checked ? '✓' : ''}</span>
                           <div class="min-w-0">
                             <div class="text-xs font-semibold truncate">${item.name}</div>
-                            <div class="text-[10px] text-slate-400">${item.amount}${item.count > 1 ? ` × ${item.count}` : ''} • ${item.promoLabel}</div>
+                            <div class="text-[10px] ${item.inStock === false ? 'text-rose-600 font-semibold' : 'text-slate-400'}">${item.amount}${item.count > 1 ? ` × ${item.count}` : ''} • ${item.inStock === false ? 'Нет в наличии' : item.promoLabel}${item.isLive ? ' • Live' : ''}</div>
                           </div>
                         </div>
                         <span class="text-xs font-bold shrink-0">${item.price} ₽</span>
@@ -1158,15 +1550,18 @@
                 <div class="space-y-1.5">
                   ${r.ingredients.map(ing => {
                     const inHome = isIngredientInPantry(ing.name);
+                    const mult = (state.householdSize || 1) * (modal.mealMeta?.cookBatchDays || 1);
+                    const dispAmount = scaleAmountString(ing.amount, mult);
+                    const dispPrice = Math.round(ing.price * mult);
                     return `
                       <div class="flex items-center justify-between text-xs p-2 rounded-xl bg-slate-50 border border-slate-100">
                         <div>
                           <span class="font-semibold text-slate-800">${ing.name}</span>
-                          <span class="text-slate-400 ml-1">${ing.amount}</span>
+                          <span class="text-slate-400 ml-1">${dispAmount}</span>
                         </div>
                         ${inHome
                           ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">Дома (0 ₽)</span>`
-                          : `<span class="font-bold text-slate-700">${ing.price} ₽</span>`
+                          : `<span class="font-bold text-slate-700">${dispPrice} ₽</span>`
                         }
                       </div>
                     `;
@@ -1312,6 +1707,9 @@
       document.querySelectorAll('.nav-tab').forEach(btn => {
         btn.addEventListener('click', () => {
           state.activeTab = btn.dataset.tab;
+          if (state.activeTab === 'shopping') {
+            syncSelectedStoresCatalogs(false);
+          }
           render();
         });
       });
@@ -1348,6 +1746,22 @@
       if (rangeBudget) {
         rangeBudget.addEventListener('input', (e) => {
           state.weeklyBudget = Number(e.target.value);
+          render();
+        });
+      }
+
+      document.querySelectorAll('.people-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.householdSize = Number(btn.dataset.people);
+          render();
+        });
+      });
+
+      const toggleBatch = document.getElementById('toggle-batch');
+      if (toggleBatch) {
+        toggleBatch.addEventListener('click', () => {
+          state.batchCooking = !state.batchCooking;
+          generateWeekPlan();
           render();
         });
       }
@@ -1400,6 +1814,7 @@
         if (b) {
           b.addEventListener('click', () => {
             generateWeekPlan();
+            syncSelectedStoresCatalogs(false);
             state.activeTab = 'plan';
             render();
           });
@@ -1497,9 +1912,15 @@
           resetTimer(btn.dataset.timerKey, Number(btn.dataset.timerSec));
         });
       });
+
+      const btnSyncCatalogs = document.getElementById('btn-sync-catalogs');
+      if (btnSyncCatalogs) {
+        btnSyncCatalogs.addEventListener('click', () => syncSelectedStoresCatalogs(true));
+      }
     }
 
     generateWeekPlan();
+    syncSelectedStoresCatalogs();
     render();
   </script>
 </body>
