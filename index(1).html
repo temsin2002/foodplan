@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SmartMeal" />
+  <title>SmartMeal — Умный рацион и покупки (Россия)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased selection:bg-brand-100 selection:text-brand-700">
+  <div id="app" class="min-h-screen flex flex-col max-w-md mx-auto bg-slate-50 shadow-2xl relative border-x border-slate-200/80"></div>
+
+  <script>
+    const CITIES_DATA = {
+      'Москва': {
+        coords: { lat: 55.7558, lon: 37.6173 },
+        stores: [
+          { id: 'pyaterochka', name: 'Пятёрочка', tag: 'У дома • Акции', dist: '240 м', color: 'bg-red-500 text-white' },
+          { id: 'magnit', name: 'Магнит', tag: 'Скидки недели', dist: '390 м', color: 'bg-rose-600 text-white' },
+          { id: 'perekrestok', name: 'Перекрёсток', tag: 'Супермаркет', dist: '520 м', color: 'bg-emerald-600 text-white' },
+          { id: 'vkusvill', name: 'ВкусВилл', tag: 'Здоровое и свежее', dist: '310 м', color: 'bg-lime-600 text-white' },
+          { id: 'lenta', name: 'Лента', tag: 'Гипермаркет', dist: '1.4 км', color: 'bg-blue-600 text-white' },
+          { id: 'dixy', name: 'Дикси', tag: 'Рядом с домом', dist: '450 м', color: 'bg-orange-500 text-white' },
+          { id: 'azbuka', name: 'Азбука Вкуса', tag: 'Деликатесы и готовое', dist: '680 м', color: 'bg-slate-800 text-white' }
+        ]
+      },
+      'Санкт-Петербург': {
+        coords: { lat: 59.9343, lon: 30.3351 },
+        stores: [
+          { id: 'pyaterochka', name: 'Пятёрочка', tag: 'У дома • Акции', dist: '190 м', color: 'bg-red-500 text-white' },
+          { id: 'lenta', name: 'Лента', tag: 'Домашний гипермаркет', dist: '610 м', color: 'bg-blue-600 text-white' },
+          { id: 'perekrestok', name: 'Перекрёсток', tag: 'Супермаркет', dist: '430 м', color: 'bg-emerald-600 text-white' },
+          { id: 'magnit', name: 'Магнит', tag: 'Скидки недели', dist: '550 м', color: 'bg-rose-600 text-white' },
+          { id: 'vkusvill', name: 'ВкусВилл', tag: 'Здоровое и свежее', dist: '290 м', color: 'bg-lime-600 text-white' },
+          { id: 'okey', name: 'О’КЕЙ', tag: 'Гипермаркет', dist: '1.2 км', color: 'bg-amber-600 text-white' }
+        ]
+      },
+      'Екатеринбург': {
+        coords: { lat: 56.8389, lon: 60.6057 },
+        stores: [
+          { id: 'monetka', name: 'Монетка', tag: 'У дома • Выгодно', dist: '210 м', color: 'bg-amber-500 text-slate-950' },
+          { id: 'pyaterochka', name: 'Пятёрочка', tag: 'Акции недели', dist: '340 м', color: 'bg-red-500 text-white' },
+          { id: 'magnit', name: 'Магнит', tag: 'Супермаркет', dist: '480 м', color: 'bg-rose-600 text-white' },
+          { id: 'perekrestok', name: 'Перекрёсток', tag: 'Большой выбор', dist: '790 м', color: 'bg-emerald-600 text-white' },
+          { id: 'lenta', name: 'Лента', tag: 'Гипермаркет', dist: '1.6 км', color: 'bg-blue-600 text-white' }
+        ]
+      },
+      'Новосибирск': {
+        coords: { lat: 55.0084, lon: 82.9357 },
+        stores: [
+          { id: 'mariya-ra', name: 'Мария-Ра', tag: 'Рядом с домом', dist: '220 м', color: 'bg-red-600 text-white' },
+          { id: 'yarche', name: 'Ярче!', tag: 'Экспресс и акции', dist: '310 м', color: 'bg-yellow-400 text-slate-950' },
+          { id: 'pyaterochka', name: 'Пятёрочка', tag: 'Скидки недели', dist: '460 м', color: 'bg-red-500 text-white' },
+          { id: 'lenta', name: 'Лента', tag: 'Гипермаркет', dist: '1.3 км', color: 'bg-blue-600 text-white' },
+          { id: 'magnit', name: 'Магнит', tag: 'У дома', dist: '520 м', color: 'bg-rose-600 text-white' }
+        ]
+      },
+      'Казань': {
+        coords: { lat: 55.7961, lon: 49.1064 },
+        stores: [
+          { id: 'pyaterochka', name: 'Пятёрочка', tag: 'У дома • Акции', dist: '260 м', color: 'bg-red-500 text-white' },
+          { id: 'magnit', name: 'Магнит', tag: 'Скидки недели', dist: '370 м', color: 'bg-rose-600 text-white' },
+          { id: 'bahetle', name: 'Бахетле', tag: 'Домашняя кухня и свежее', dist: '590 м', color: 'bg-emerald-700 text-white' },
+          { id: 'perekrestok', name: 'Перекрёсток', tag: 'Супермаркет', dist: '640 м', color: 'bg-emerald-600 text-white' },
+          { id: 'lenta', name: 'Лента', tag: 'Гипермаркет', dist: '1.5 км', color: 'bg-blue-600 text-white' }
+        ]
+      },
+      'Краснодар': {
+        coords: { lat: 45.0355, lon: 38.9753 },
+        stores: [
+          { id: 'magnit', name: 'Магнит', tag: 'У дома • Акции', dist: '180 м', color: 'bg-rose-600 text-white' },
+          { id: 'tabris', name: 'Табрис', tag: 'Свежие продукты', dist: '490 м', color: 'bg-teal-700 text-white' },
+          { id: 'pyaterochka', name: 'Пятёрочка', tag: 'Скидки недели', dist: '350 м', color: 'bg-red-500 text-white' },
+          { id: 'lenta', name: 'Лента', tag: 'Гипермаркет', dist: '1.1 км', color: 'bg-blue-600 text-white' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // ЗАГЛУШКИ ДЛЯ ПОДКЛЮЧЕНИЯ РЕАЛЬНЫХ КАТАЛОГОВ МАГАЗИНОВ (API / ПАРСЕРЫ)
+    // Вставьте сюда URL-адреса ваших эндпоинтов, которые возвращают JSON с ценами
+    // и наличием товаров по городу/магазину.
+    // Ожидаемый формат ответа от каждого catalogUrl (GET):
+    // {
+    //   "storeId": "pyaterochka",
+    //   "updatedAt": "2026-11-30T12:00:00Z",
+    //   "items": [
+    //     { "name": "Куриное филе", "price": 75, "unit": "180 г", "inStock": true, "promoLabel": "Акция −30%" }
+    //   ]
+    // }
+    // =========================================================================
+    // =========================================================================
+    // ЕДИНАЯ ТОЧКА ПОДКЛЮЧЕНИЯ AI-ПОИСКА АССОРТИМЕНТА, ЦЕН И АКЦИЙ
+    // Вставьте сюда ссылку на ваш Cloudflare Worker (например:
+    // 'https://smartmeal-api.ваш-ник.workers.dev'), и все магазины
+    // автоматически начнут подтягивать живые цены и акции по вашим координатам!
+    // =========================================================================
+    const AI_CATALOG_ENDPOINT = ''; // <-- ВСТАВЬТЕ СЮДА ССЫЛКУ НА ВАШ CLOUDFLARE WORKER
+    const AI_CATALOG_API_KEY  = ''; // <-- Опционально: свой секретный ключ доступа к Worker
+
+    const STORE_CATALOG_SOURCES = {
+      pyaterochka: { name: 'Пятёрочка',     catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      magnit:      { name: 'Магнит',        catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      perekrestok: { name: 'Перекрёсток',   catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      lenta:       { name: 'Лента',         catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      vkusvill:    { name: 'ВкусВилл',      catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      dixy:        { name: 'Дикси',         catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      azbuka:      { name: 'Азбука Вкуса',  catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      okey:        { name: 'О’КЕЙ',         catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      monetka:     { name: 'Монетка',       catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      'mariya-ra': { name: 'Мария-Ра',      catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      yarche:      { name: 'Ярче!',         catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      bahetle:     { name: 'Бахетле',       catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true },
+      tabris:      { name: 'Табрис',        catalogUrl: AI_CATALOG_ENDPOINT, apiKey: AI_CATALOG_API_KEY, enabled: true }
+    };
+
+    const ALL_STORE_NAMES = {
+      pyaterochka: 'Пятёрочка',
+      magnit: 'Магнит',
+      perekrestok: 'Перекрёсток',
+      lenta: 'Лента',
+      vkusvill: 'ВкусВилл',
+      dixy: 'Дикси',
+      azbuka: 'Азбука Вкуса',
+      okey: 'О’КЕЙ',
+      monetka: 'Монетка',
+      'mariya-ra': 'Мария-Ра',
+      yarche: 'Ярче!',
+      bahetle: 'Бахетле',
+      tabris: 'Табрис'
+    };
+
+    const DEFAULT_ALLERGENS = ['Глютен', 'Лактоза', 'Орехи', 'Яйца', 'Рыба и морепродукты', 'Цитрусовые'];
+
+    const APPLIANCES_LIST = [
+      { id: 'stove', label: 'Плита', icon: '🔥' },
+      { id: 'oven', label: 'Духовка', icon: '♨️' },
+      { id: 'microwave', label: 'Микроволновка', icon: '📡' },
+      { id: 'blender', label: 'Блендер', icon: '🌪️' },
+      { id: 'airfryer', label: 'Аэрогриль', icon: '💨' },
+      { id: 'multicooker', label: 'Мультиварка', icon: '🍲' }
+    ];
+
+    const QUICK_PANTRY_TAGS = ['Рис', 'Гречка', 'Яйца', 'Куриное филе', 'Овсянка', 'Картофель', 'Творог', 'Макароны', 'Лук', 'Морковь'];
+
+    const RECIPES_CATALOG = [
+      {
+        id: 'r1', batchCookable: false, servGrams: 320,
+        title: 'Овсяная каша с яблоком и корицей',
+        mealType: 'Завтрак',
+        cookTime: '10 мин',
+        difficulty: 'Легко',
+        kcal: 360, protein: 12, fat: 9, carbs: 56,
+        appliance: 'stove',
+        allergens: ['Глютен'],
+        dislikes: ['овсянка', 'яблоки', 'корица'],
+        promoStore: 'pyaterochka',
+        promoLabel: 'Акция −25%',
+        emoji: '🥣',
+        bannerBg: 'from-amber-100 to-orange-100',
+        ingredients: [
+          { name: 'Овсяные хлопья', amount: '80 г', price: 14 },
+          { name: 'Яблоко', amount: '1 шт.', price: 22 },
+          { name: 'Молоко 2.5%', amount: '150 мл', price: 16 },
+          { name: 'Корица молотая', amount: 'щепотка', price: 5 }
+        ],
+        steps: [
+          { text: 'Влейте молоко и 100 мл воды в сотейник, доведите до кипения на плите.', timerSec: 180 },
+          { text: 'Всыпьте овсяные хлопья и варите на среднем огне, помешивая.', timerSec: 300 },
+          { text: 'Нарежьте яблоко кубиками, добавьте в кашу вместе с корицей и накройте крышкой на 2 минуты.', timerSec: 120 }
+        ]
+      },
+      {
+        id: 'r2', batchCookable: true, batchDays: 2, servGrams: 360,
+        title: 'Куриное филе с гречкой и овощами',
+        mealType: 'Обед',
+        cookTime: '25 мин',
+        difficulty: 'Легко',
+        kcal: 520, protein: 42, fat: 12, carbs: 58,
+        appliance: 'stove',
+        allergens: [],
+        dislikes: ['гречка', 'курица', 'морковь', 'лук'],
+        promoStore: 'magnit',
+        promoLabel: 'Скидка −30%',
+        emoji: '🍗',
+        bannerBg: 'from-emerald-100 to-teal-100',
+        ingredients: [
+          { name: 'Куриное филе', amount: '180 г', price: 79 },
+          { name: 'Гречка', amount: '80 г', price: 18 },
+          { name: 'Морковь', amount: '0.5 шт.', price: 10 },
+          { name: 'Лук репчатый', amount: '0.5 шт.', price: 8 }
+        ],
+        steps: [
+          { text: 'Промойте гречку и отварите в подсоленной воде до готовности.', timerSec: 900 },
+          { text: 'Нарежьте куриное филе кусочками, измельчите лук и натрите морковь.', timerSec: 240 },
+          { text: 'Обжарьте овощи и курицу на сковороде с каплей масла до румяности, затем соедините с гречкой.', timerSec: 420 }
+        ]
+      },
+      {
+        id: 'r3', batchCookable: true, batchDays: 2, servGrams: 380,
+        title: 'Запечённый минтай с картофелем',
+        mealType: 'Ужин',
+        cookTime: '35 мин',
+        difficulty: 'Легко',
+        kcal: 440, protein: 36, fat: 11, carbs: 46,
+        appliance: 'oven',
+        allergens: ['Рыба и морепродукты'],
+        dislikes: ['рыба', 'минтай', 'картофель'],
+        promoStore: 'lenta',
+        promoLabel: 'Цена недели',
+        emoji: '🐟',
+        bannerBg: 'from-sky-100 to-indigo-100',
+        ingredients: [
+          { name: 'Филе минтая', amount: '200 г', price: 88 },
+          { name: 'Картофель', amount: '2 шт.', price: 24 },
+          { name: 'Лимон', amount: '2 дольки', price: 12 },
+          { name: 'Растительное масло', amount: '1 ст. л.', price: 8 }
+        ],
+        steps: [
+          { text: 'Разогрейте духовку до 190 °C и подготовьте форму для запекания.', timerSec: 300 },
+          { text: 'Нарежьте картофель кружочками, выложите на дно, сверху положите рыбу, сбрызните маслом и лимоном.', timerSec: 300 },
+          { text: 'Запекайте блюдо в духовке до мягкости картофеля и готовности рыбы.', timerSec: 1500 }
+        ]
+      },
+      {
+        id: 'r4', batchCookable: true, batchDays: 2, servGrams: 260,
+        title: 'Творожная запеканка без муки',
+        mealType: 'Завтрак',
+        cookTime: '30 мин',
+        difficulty: 'Легко',
+        kcal: 340, protein: 28, fat: 11, carbs: 26,
+        appliance: 'oven',
+        allergens: ['Лактоза', 'Яйца'],
+        dislikes: ['творог', 'яйца'],
+        promoStore: 'vkusvill',
+        promoLabel: 'Свежий урожай',
+        emoji: '🧁',
+        bannerBg: 'from-rose-100 to-amber-100',
+        ingredients: [
+          { name: 'Творог 5%', amount: '200 г', price: 64 },
+          { name: 'Яйцо куриное', amount: '1 шт.', price: 12 },
+          { name: 'Сметана 15%', amount: '2 ст. л.', price: 18 },
+          { name: 'Ванилин', amount: 'щепотка', price: 6 }
+        ],
+        steps: [
+          { text: 'Разомните творог вилкой и смешайте с яйцом, сметаной и ванилином до однородности.', timerSec: 180 },
+          { text: 'Переложите массу в смазанную форму и поставьте в духовку при 180 °C.', timerSec: 1500 }
+        ]
+      },
+      {
+        id: 'r5', batchCookable: true, batchDays: 3, servGrams: 380,
+        title: 'Крем-суп из тыквы и моркови',
+        mealType: 'Обед',
+        cookTime: '25 мин',
+        difficulty: 'Легко',
+        kcal: 310, protein: 8, fat: 10, carbs: 45,
+        appliance: 'blender',
+        allergens: [],
+        dislikes: ['тыква', 'морковь', 'суп'],
+        promoStore: 'perekrestok',
+        promoLabel: 'Выгодно −20%',
+        emoji: '🎃',
+        bannerBg: 'from-orange-100 to-yellow-100',
+        ingredients: [
+          { name: 'Тыква очищенная', amount: '250 г', price: 38 },
+          { name: 'Морковь', amount: '1 шт.', price: 16 },
+          { name: 'Лук репчатый', amount: '0.5 шт.', price: 8 },
+          { name: 'Сливки 10%', amount: '60 мл', price: 25 }
+        ],
+        steps: [
+          { text: 'Нарежьте тыкву, морковь и лук, отварите в небольшом количестве воды до мягкости.', timerSec: 900 },
+          { text: 'Измельчите овощи погружным блендером с добавлением сливок до кремовой текстуры.', timerSec: 120 }
+        ]
+      },
+      {
+        id: 'r6', batchCookable: false, servGrams: 260,
+        title: 'Хрустящие куриные наггетсы в аэрогриле',
+        mealType: 'Ужин',
+        cookTime: '18 мин',
+        difficulty: 'Легко',
+        kcal: 460, protein: 38, fat: 16, carbs: 38,
+        appliance: 'airfryer',
+        allergens: ['Глютен', 'Яйца'],
+        dislikes: ['курица', 'наггетсы'],
+        promoStore: 'pyaterochka',
+        promoLabel: 'Суперцена',
+        emoji: '🍗',
+        bannerBg: 'from-yellow-100 to-red-100',
+        ingredients: [
+          { name: 'Куриное филе', amount: '180 г', price: 79 },
+          { name: 'Панировочные сухари', amount: '40 г', price: 15 },
+          { name: 'Яйцо куриное', amount: '1 шт.', price: 12 }
+        ],
+        steps: [
+          { text: 'Нарежьте куриное филе брусочками, обмакните во взбитое яйцо и обваляйте в сухарях.', timerSec: 240 },
+          { text: 'Готовьте в аэрогриле при 190 °C до золотистой корочки.', timerSec: 720 }
+        ]
+      },
+      {
+        id: 'r7', batchCookable: true, batchDays: 3, servGrams: 390,
+        title: 'Плов с курицей и специями в мультиварке',
+        mealType: 'Ужин',
+        cookTime: '35 мин',
+        difficulty: 'Легко',
+        kcal: 540, protein: 31, fat: 15, carbs: 68,
+        appliance: 'multicooker',
+        allergens: [],
+        dislikes: ['рис', 'курица', 'морковь', 'плов'],
+        promoStore: 'magnit',
+        promoLabel: 'Скидка −25%',
+        emoji: '🍚',
+        bannerBg: 'from-amber-100 to-lime-100',
+        ingredients: [
+          { name: 'Рис длиннозёрный', amount: '90 г', price: 19 },
+          { name: 'Куриное филе', amount: '160 г', price: 72 },
+          { name: 'Морковь', amount: '1 шт.', price: 16 },
+          { name: 'Зира и специи', amount: '1 ч. л.', price: 10 }
+        ],
+        steps: [
+          { text: 'Включите режим «Жарка» на мультиварке и обжарьте кусочки курицы с морковью и специями.', timerSec: 420 },
+          { text: 'Добавьте промытый рис, залейте горячей водой (1:2) и готовьте в режиме «Плов» или «Крупы».', timerSec: 1500 }
+        ]
+      },
+      {
+        id: 'r8', batchCookable: false, servGrams: 240,
+        title: 'Омлет с томатами и зеленью',
+        mealType: 'Завтрак',
+        cookTime: '12 мин',
+        difficulty: 'Легко',
+        kcal: 320, protein: 21, fat: 23, carbs: 8,
+        appliance: 'stove',
+        allergens: ['Яйца', 'Лактоза'],
+        dislikes: ['яйца', 'омлет', 'помидоры', 'томаты'],
+        promoStore: 'dixy',
+        promoLabel: 'Акция дня',
+        emoji: '🍳',
+        bannerBg: 'from-red-100 to-orange-100',
+        ingredients: [
+          { name: 'Яйцо куриное', amount: '3 шт.', price: 36 },
+          { name: 'Томаты черри', amount: '6 шт.', price: 35 },
+          { name: 'Молоко 2.5%', amount: '50 мл', price: 6 },
+          { name: 'Свежая зелень', amount: '10 г', price: 14 }
+        ],
+        steps: [
+          { text: 'Взбейте яйца с молоком и солью, нарежьте томаты и зелень.', timerSec: 120 },
+          { text: 'Вылейте массу на разогретую сковороду, добавьте томаты и готовьте под крышкой.', timerSec: 360 }
+        ]
+      },
+      {
+        id: 'r9', batchCookable: true, batchDays: 3, servGrams: 370,
+        title: 'Макароны с тушёной говядиной и томатами',
+        mealType: 'Обед',
+        cookTime: '28 мин',
+        difficulty: 'Легко',
+        kcal: 560, protein: 34, fat: 17, carbs: 64,
+        appliance: 'stove',
+        allergens: ['Глютен'],
+        dislikes: ['макароны', 'говядина', 'томаты'],
+        promoStore: 'perekrestok',
+        promoLabel: 'Выгодно',
+        emoji: '🍝',
+        bannerBg: 'from-rose-100 to-red-100',
+        ingredients: [
+          { name: 'Макароны из твёрдых сортов', amount: '90 г', price: 21 },
+          { name: 'Говядина мякоть', amount: '150 г', price: 115 },
+          { name: 'Томатный соус', amount: '80 г', price: 24 }
+        ],
+        steps: [
+          { text: 'Отварите макароны в подсоленной воде до состояния al dente.', timerSec: 540 },
+          { text: 'Обжарьте говядину, добавьте томатный соус и потушите до мягкости, затем смешайте с макаронами.', timerSec: 900 }
+        ]
+      },
+      {
+        id: 'r10', batchCookable: false, servGrams: 230,
+        title: 'Салат с тунцом, яйцом и огурцом',
+        mealType: 'Перекус',
+        cookTime: '10 мин',
+        difficulty: 'Легко',
+        kcal: 270, protein: 24, fat: 14, carbs: 9,
+        appliance: 'microwave',
+        allergens: ['Рыба и морепродукты', 'Яйца'],
+        dislikes: ['тунец', 'рыба', 'огурцы', 'яйца'],
+        promoStore: 'lenta',
+        promoLabel: 'Скидка −20%',
+        emoji: '🥗',
+        bannerBg: 'from-teal-100 to-emerald-100',
+        ingredients: [
+          { name: 'Тунец консервированный', amount: '100 г', price: 69 },
+          { name: 'Яйцо куриное', amount: '1 шт.', price: 12 },
+          { name: 'Огурец свежий', amount: '1 шт.', price: 25 }
+        ],
+        steps: [
+          { text: 'Слейте жидкость с тунца и разомните вилкой, нарежьте огурец и отварное яйцо.', timerSec: 180 },
+          { text: 'Смешайте ингредиенты, сбрызните маслом и подавайте к столу.', timerSec: 120 }
+        ]
+      },
+      {
+        id: 'r11', batchCookable: false, servGrams: 250,
+        title: 'Быстрый рисовый пудинг в микроволновке',
+        mealType: 'Перекус',
+        cookTime: '8 мин',
+        difficulty: 'Легко',
+        kcal: 290, protein: 9, fat: 7, carbs: 47,
+        appliance: 'microwave',
+        allergens: ['Лактоза'],
+        dislikes: ['рис', 'молоко'],
+        promoStore: 'pyaterochka',
+        promoLabel: 'Акция',
+        emoji: '🍮',
+        bannerBg: 'from-purple-100 to-amber-100',
+        ingredients: [
+          { name: 'Рис круглозёрный', amount: '60 г', price: 13 },
+          { name: 'Молоко 2.5%', amount: '180 мл', price: 19 },
+          { name: 'Мёд или подсластитель', amount: '1 ч. л.', price: 10 }
+        ],
+        steps: [
+          { text: 'Смешайте промытый рис с молоком и щепоткой соли в глубокой миске для СВЧ.', timerSec: 90 },
+          { text: 'Готовьте в микроволновке на средней мощности, перемешивая каждые 2 минуты.', timerSec: 360 }
+        ]
+      }
+    ];
+
+    const DAYS_RU = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+    const state = {
+      activeTab: 'profile',
+      city: 'Москва',
+      userCoords: null, // { lat, lon }
+      locationStatus: 'Город по умолчанию: Москва',
+      isLocating: false,
+      lastSyncSignature: '',
+      selectedStores: ['pyaterochka', 'magnit', 'perekrestok'],
+      householdSize: 2,
+      batchCooking: true,
+      weeklyBudget: 4500,
+      mealsPerDay: 3,
+      allergens: ['Орехи'],
+      dislikesInput: 'сельдерей, кинза',
+      appliances: ['stove', 'oven', 'microwave'],
+      pantry: ['Рис', 'Яйца', 'Лук'],
+      pantryInput: '',
+      weekPlan: [],
+      purchasedIds: {},
+      liveCatalogByStore: {}, // { [storeId]: { status: 'stub'|'loading'|'live'|'error', updatedAt, itemsMap: { [lowerName]: { price, inStock, promoLabel } } } }
+      isSyncingCatalogs: false,
+      lastCatalogSyncText: 'Цены: демо-база (заглушки API)',
+      activeRecipeModal: null, // { dayIdx, mealIdx, recipe, completedSteps: [] }
+      timers: {} // key: `${recipeId}_${stepIdx}` -> { remaining, running, intervalId }
+    };
+
+    function getDislikesList() {
+      return state.dislikesInput
+        .split(',')
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+    }
+
+    function getAvailableStoresForCity() {
+      return CITIES_DATA[state.city]?.stores || CITIES_DATA['Москва'].stores;
+    }
+
+    // =========================================================================
+    // СЕРВИС СИНХРОНИЗАЦИИ ЦЕН И НАЛИЧИЯ ИЗ КАТАЛОГОВ МАГАЗИНОВ
+    // =========================================================================
+    function collectNeededItemsByStore() {
+      const byStore = {};
+      state.weekPlan.forEach((day) => {
+        day.meals.forEach((m) => {
+          const rec = m.recipe;
+          if (!rec) return;
+          const storeId = state.selectedStores.includes(rec.promoStore)
+            ? rec.promoStore
+            : (state.selectedStores[0] || rec.promoStore);
+          if (!byStore[storeId]) byStore[storeId] = new Set();
+          rec.ingredients.forEach((ing) => {
+            if (!isIngredientInPantry(ing.name)) {
+              byStore[storeId].add(ing.name);
+            }
+          });
+        });
+      });
+      return byStore;
+    }
+
+    async function fetchStoreCatalogStub(storeId, city, neededItems = []) {
+      const cfg = STORE_CATALOG_SOURCES[storeId];
+      // Если ссылка AI_CATALOG_ENDPOINT ещё не указана — возвращаем статус заглушки и используем локальные цены
+      if (!cfg || !cfg.enabled || !cfg.catalogUrl || !cfg.catalogUrl.trim()) {
+        return {
+          storeId,
+          status: 'stub',
+          updatedAt: null,
+          items: []
+        };
+      }
+
+      const url = new URL(cfg.catalogUrl, window.location.origin);
+      url.searchParams.set('city', city);
+      url.searchParams.set('storeId', storeId);
+      if (state.userCoords) {
+        url.searchParams.set('lat', String(state.userCoords.lat));
+        url.searchParams.set('lon', String(state.userCoords.lon));
+      }
+      if (neededItems.length > 0) {
+        url.searchParams.set('items', neededItems.join(','));
+      }
+
+      const headers = { 'Accept': 'application/json' };
+      if (cfg.apiKey) {
+        headers['Authorization'] = `Bearer ${cfg.apiKey}`;
+      }
+
+      const response = await fetch(url.toString(), { method: 'GET', headers });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} для магазина ${storeId}`);
+      }
+      const payload = await response.json();
+      return {
+        storeId,
+        status: 'live',
+        updatedAt: payload.updatedAt || new Date().toISOString(),
+        items: Array.isArray(payload.items) ? payload.items : []
+      };
+    }
+
+    async function syncSelectedStoresCatalogs(force = false) {
+      const neededByStore = collectNeededItemsByStore();
+      const storesToSync = Array.from(new Set([...state.selectedStores, ...Object.keys(neededByStore)]));
+      const sig = JSON.stringify({
+        city: state.city,
+        coords: state.userCoords,
+        stores: storesToSync,
+        items: Object.fromEntries(Object.entries(neededByStore).map(([k, v]) => [k, Array.from(v).sort()]))
+      });
+
+      if (!force && sig === state.lastSyncSignature) return;
+      state.lastSyncSignature = sig;
+
+      state.isSyncingCatalogs = true;
+      state.lastCatalogSyncText = 'Авто-поиск акций, цен и наличия рядом...';
+      render();
+
+      let liveCount = 0;
+      let stubCount = 0;
+      let errorCount = 0;
+
+      await Promise.all(
+        storesToSync.map(async (storeId) => {
+          try {
+            const itemsList = neededByStore[storeId] ? Array.from(neededByStore[storeId]) : [];
+            const res = await fetchStoreCatalogStub(storeId, state.city, itemsList);
+            const itemsMap = {};
+            res.items.forEach((it) => {
+              if (it && it.name) {
+                itemsMap[it.name.trim().toLowerCase()] = {
+                  price: typeof it.price === 'number' ? it.price : null,
+                  inStock: it.inStock !== false,
+                  promoLabel: it.promoLabel || null,
+                  discountPct: typeof it.discountPct === 'number' ? it.discountPct : null
+                };
+              }
+            });
+            state.liveCatalogByStore[storeId] = {
+              status: res.status,
+              updatedAt: res.updatedAt,
+              itemsMap
+            };
+            if (res.status === 'live') liveCount += 1;
+            else stubCount += 1;
+          } catch (err) {
+            errorCount += 1;
+            state.liveCatalogByStore[storeId] = {
+              status: 'error',
+              updatedAt: null,
+              itemsMap: {}
+            };
+          }
+        })
+      );
+
+      state.isSyncingCatalogs = false;
+      const timeStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      if (liveCount > 0) {
+        state.lastCatalogSyncText = `Live-цены и акции: ${liveCount} маг. (${timeStr})`;
+      } else if (errorCount > 0) {
+        state.lastCatalogSyncText = `Ошибка API (${errorCount}), активен резервный прайс`;
+      } else {
+        state.lastCatalogSyncText = `Заглушки каталогов (${stubCount} маг.) • вставьте AI_CATALOG_ENDPOINT`;
+      }
+      render();
+    }
+
+    // Получает актуальную цену и наличие ингредиента из live-каталога магазина (с откатом на базовую цену)
+    function resolveIngredientOffer(ing, storeId) {
+      const storeCatalog = state.liveCatalogByStore[storeId];
+      if (storeCatalog && storeCatalog.status === 'live') {
+        const lowerIng = ing.name.trim().toLowerCase();
+        const exact = storeCatalog.itemsMap[lowerIng];
+        const partialKey = exact
+          ? lowerIng
+          : Object.keys(storeCatalog.itemsMap).find((k) => lowerIng.includes(k) || k.includes(lowerIng));
+        const match = exact || (partialKey ? storeCatalog.itemsMap[partialKey] : null);
+        if (match) {
+          return {
+            price: match.price !== null ? match.price : ing.price,
+            inStock: match.inStock,
+            promoLabel: match.promoLabel,
+            isLive: true
+          };
+        }
+      }
+      return {
+        price: ing.price,
+        inStock: true,
+        promoLabel: null,
+        isLive: false
+      };
+    }
+
+    function isRecipeAllowed(recipe) {
+      const dislikes = getDislikesList();
+      const hasAllergen = recipe.allergens.some(a => state.allergens.includes(a));
+      if (hasAllergen) return false;
+      const hasDislike = recipe.dislikes.some(d => dislikes.some(userD => d.includes(userD) || userD.includes(d)));
+      if (hasDislike) return false;
+      const hasAppliance = state.appliances.includes(recipe.appliance);
+      if (!hasAppliance) return false;
+      return true;
+    }
+
+    function pickMealForSlot(slotName, excludeIds = [], preferAppliance = null) {
+      const allowed = RECIPES_CATALOG.filter(isRecipeAllowed);
+      let pool = allowed.filter(r => !excludeIds.includes(r.id));
+
+      const bySlot = pool.filter(r => r.mealType === slotName);
+      if (bySlot.length > 0) {
+        pool = bySlot;
+      } else if (slotName === 'Перекус') {
+        const snacksOrLight = allowed.filter(r => !excludeIds.includes(r.id) && (r.mealType === 'Перекус' || r.kcal <= 360));
+        if (snacksOrLight.length > 0) pool = snacksOrLight;
+      }
+
+      if (preferAppliance) {
+        const appMatch = pool.filter(r => r.appliance === preferAppliance);
+        if (appMatch.length > 0) pool = appMatch;
+      }
+
+      if (pool.length === 0) {
+        pool = allowed.length > 0 ? allowed : RECIPES_CATALOG;
+      }
+
+      // Предпочтение рецептам, где ингредиенты есть в холодильнике или акция в выбранном магазине
+      const scored = pool.map(r => {
+        let score = Math.random() * 10;
+        if (state.selectedStores.includes(r.promoStore)) score += 4;
+        const pantryHits = r.ingredients.filter(ing =>
+          state.pantry.some(p => ing.name.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(ing.name.toLowerCase()))
+        ).length;
+        score += pantryHits * 3;
+        return { recipe: r, score };
+      });
+      scored.sort((a, b) => b.score - a.score);
+      return scored[0].recipe;
+    }
+
+    function scaleAmountString(amountStr, mult) {
+      if (!mult || mult === 1) return amountStr;
+      const numMatch = amountStr.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);
+      if (!numMatch) return `${amountStr} ×${mult}`;
+      const rawNum = parseFloat(numMatch[1].replace(',', '.'));
+      const unit = numMatch[2];
+      const scaled = rawNum * mult;
+      const formatted = Number.isInteger(scaled)
+        ? String(scaled)
+        : scaled.toFixed(1).replace(/\.0$/, '').replace('.', ',');
+      return unit ? `${formatted} ${unit}` : formatted;
+    }
+
+    function generateWeekPlan() {
+      const slots = state.mealsPerDay === 4
+        ? ['Завтрак', 'Обед', 'Перекус', 'Ужин']
+        : state.mealsPerDay === 2
+        ? ['Обед', 'Ужин']
+        : ['Завтрак', 'Обед', 'Ужин'];
+
+      const plan = DAYS_RU.map((dayName) => ({
+        dayName,
+        meals: slots.map((slot) => ({ slot, recipe: null, isLeftover: false, cookBatchDays: 1, batchId: null }))
+      }));
+
+      // Сначала раскладываем блюда с готовкой впрок (кастрюля / противень на 2-3 дня)
+      if (state.batchCooking) {
+        const batchCandidates = RECIPES_CATALOG.filter(r => isRecipeAllowed(r) && r.batchCookable);
+        const targetSlots = ['Обед', 'Ужин'].filter(s => slots.includes(s));
+
+        targetSlots.forEach((slot, sIdx) => {
+          const slotIdx = slots.indexOf(slot);
+          let dayCursor = sIdx === 0 ? 0 : 1;
+          const usedBatchIds = [];
+
+          while (dayCursor < DAYS_RU.length) {
+            const rec = pickMealForSlot(slot, usedBatchIds, null);
+            if (!rec || !batchCandidates.some(b => b.id === rec.id)) break;
+            usedBatchIds.push(rec.id);
+
+            const span = Math.min(rec.batchDays || 2, DAYS_RU.length - dayCursor);
+            const batchId = `batch_${slot}_${dayCursor}_${rec.id}`;
+
+            for (let k = 0; k < span; k++) {
+              plan[dayCursor + k].meals[slotIdx] = {
+                slot,
+                recipe: rec,
+                isLeftover: k > 0,
+                cookBatchDays: span,
+                batchId
+              };
+            }
+            dayCursor += span;
+          }
+        });
+      }
+
+      // Дозаполняем остальные слоты (завтраки, перекусы и свободные обеды/ужины)
+      plan.forEach((day, dayIdx) => {
+        const usedToday = day.meals.filter(m => m.recipe).map(m => m.recipe.id);
+        day.meals.forEach((m, mIdx) => {
+          if (m.recipe) return;
+          const preferApp = state.appliances[(dayIdx + mIdx) % state.appliances.length];
+          const rec = pickMealForSlot(m.slot, usedToday, preferApp);
+          usedToday.push(rec.id);
+          day.meals[mIdx] = {
+            slot: m.slot,
+            recipe: rec,
+            isLeftover: false,
+            cookBatchDays: 1,
+            batchId: `single_${dayIdx}_${mIdx}_${rec.id}`
+          };
+        });
+      });
+
+      state.weekPlan = plan;
+      state.purchasedIds = {};
+    }
+
+    function replaceMealInPlan(dayIdx, mealIdx) {
+      const day = state.weekPlan[dayIdx];
+      if (!day) return;
+      const currentMeal = day.meals[mealIdx];
+      const excludeIds = day.meals.map(m => m.recipe?.id).filter(Boolean);
+      const nextRecipe = pickMealForSlot(currentMeal.slot, excludeIds);
+
+      if (state.batchCooking && currentMeal.batchId) {
+        const targetBatchId = currentMeal.batchId;
+        const canBatch = !!nextRecipe.batchCookable;
+        let firstBatchCell = null;
+        let countInBatch = 0;
+
+        state.weekPlan.forEach((d, dI) => {
+          d.meals.forEach((cell, mI) => {
+            if (cell.batchId === targetBatchId) {
+              if (!firstBatchCell) firstBatchCell = { dI, mI };
+              countInBatch += 1;
+            }
+          });
+        });
+
+        if (canBatch && countInBatch > 1) {
+          state.weekPlan.forEach((d) => {
+            d.meals.forEach((cell, idx) => {
+              if (cell.batchId === targetBatchId) {
+                d.meals[idx] = {
+                  ...cell,
+                  recipe: nextRecipe,
+                  isLeftover: idx > 0 && d.meals[idx] === cell ? false : cell.isLeftover,
+                  cookBatchDays: countInBatch
+                };
+              }
+            });
+          });
+          // Корректируем isLeftover для всей серии одного batchId
+          let seenFirst = false;
+          state.weekPlan.forEach((d) => {
+            d.meals.forEach((cell, idx) => {
+              if (cell.batchId === targetBatchId) {
+                d.meals[idx] = {
+                  ...cell,
+                  recipe: nextRecipe,
+                  isLeftover: seenFirst,
+                  cookBatchDays: countInBatch
+                };
+                seenFirst = true;
+              }
+            });
+          });
+        } else {
+          state.weekPlan[dayIdx].meals[mealIdx] = {
+            ...currentMeal,
+            recipe: nextRecipe,
+            isLeftover: false,
+            cookBatchDays: 1,
+            batchId: `single_${dayIdx}_${mealIdx}_${nextRecipe.id}`
+          };
+        }
+      } else {
+        day.meals[mealIdx] = {
+          ...currentMeal,
+          recipe: nextRecipe,
+          isLeftover: false,
+          cookBatchDays: 1
+        };
+      }
+
+      if (state.activeRecipeModal && state.activeRecipeModal.dayIdx === dayIdx && state.activeRecipeModal.mealIdx === mealIdx) {
+        const updatedMeal = state.weekPlan[dayIdx].meals[mealIdx];
+        state.activeRecipeModal = {
+          dayIdx,
+          mealIdx,
+          recipe: nextRecipe,
+          mealMeta: updatedMeal,
+          completedSteps: []
+        };
+      }
+      render();
+    }
+
+    function isIngredientInPantry(ingName) {
+      const lower = ingName.toLowerCase();
+      return state.pantry.some(p => {
+        const pLower = p.toLowerCase().trim();
+        return pLower && (lower.includes(pLower) || pLower.includes(lower));
+      });
+    }
+
+    function computeShoppingList() {
+      const grouped = {};
+      let totalCost = 0;
+      let totalSavings = 0;
+      const seenBatches = new Set();
+      const people = Math.max(1, state.householdSize || 1);
+
+      state.weekPlan.forEach((day, dIdx) => {
+        day.meals.forEach((m, mIdx) => {
+          const rec = m.recipe;
+          if (!rec) return;
+
+          // Если блюдо готовится в кастрюле/форме на несколько дней, продукты покупаем один раз на всю кастрюлю
+          const batchKey = m.batchId || `${dIdx}_${mIdx}_${rec.id}`;
+          if (seenBatches.has(batchKey)) return;
+          seenBatches.add(batchKey);
+
+          const batchMult = people * (m.cookBatchDays || 1);
+          const storeId = state.selectedStores.includes(rec.promoStore)
+            ? rec.promoStore
+            : (state.selectedStores[0] || rec.promoStore);
+          const storeName = ALL_STORE_NAMES[storeId] || 'Магазин у дома';
+
+          rec.ingredients.forEach((ing, iIdx) => {
+            if (isIngredientInPantry(ing.name)) return;
+            const offer = resolveIngredientOffer(ing, storeId);
+            const id = `${batchKey}_${iIdx}_${ing.name}`;
+            const scaledPrice = Math.round(offer.price * batchMult);
+            const scaledAmount = scaleAmountString(ing.amount, batchMult);
+            const effectivePromo = offer.promoLabel || rec.promoLabel;
+
+            if (!grouped[storeId]) {
+              grouped[storeId] = { storeId, storeName, items: [] };
+            }
+            const existing = grouped[storeId].items.find(
+              x => x.name.toLowerCase() === ing.name.toLowerCase() && x.amount === scaledAmount
+            );
+            if (existing) {
+              existing.price += scaledPrice;
+              existing.count += 1;
+              existing.ids.push(id);
+              if (!offer.inStock) existing.inStock = false;
+            } else {
+              grouped[storeId].items.push({
+                id,
+                ids: [id],
+                name: ing.name,
+                amount: scaledAmount,
+                price: scaledPrice,
+                count: 1,
+                inStock: offer.inStock,
+                isLive: offer.isLive,
+                promoLabel: m.cookBatchDays > 1 ? `На ${m.cookBatchDays} дн. • ${effectivePromo}` : effectivePromo
+              });
+            }
+            totalCost += scaledPrice;
+            totalSavings += Math.round(scaledPrice * 0.18);
+          });
+        });
+      });
+
+      return {
+        groups: Object.values(grouped),
+        totalCost,
+        totalSavings
+      };
+    }
+
+    function detectCityByCoords(lat, lon) {
+      let bestCity = 'Москва';
+      let minDist = Infinity;
+      Object.entries(CITIES_DATA).forEach(([cityName, data]) => {
+        const d = Math.hypot(data.coords.lat - lat, data.coords.lon - lon);
+        if (d < minDist) {
+          minDist = d;
+          bestCity = cityName;
+        }
+      });
+      return bestCity;
+    }
+
+    function requestGeolocation() {
+      if (!navigator.geolocation) {
+        state.locationStatus = 'GPS не поддерживается — выберите город вручную';
+        render();
+        return;
+      }
+      state.isLocating = true;
+      state.locationStatus = 'Определяем координаты...';
+      render();
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          let detectedCity = detectCityByCoords(latitude, longitude);
+          let districtText = '';
+
+          try {
+            const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=12&accept-language=ru`, {
+              headers: { 'Accept': 'application/json' }
+            });
+            if (resp.ok) {
+              const data = await resp.json();
+              const addr = data.address || {};
+              const rawCity = addr.city || addr.town || addr.village || addr.state || '';
+              const matchedKey = Object.keys(CITIES_DATA).find(k => rawCity.toLowerCase().includes(k.toLowerCase().slice(0, 5)));
+              if (matchedKey) detectedCity = matchedKey;
+              const sub = addr.suburb || addr.city_district || addr.neighbourhood || rawCity;
+              if (sub) districtText = ` (${sub})`;
+            }
+          } catch (_) {
+            // Fallback на ближайший город из справочника
+          }
+
+          state.city = detectedCity;
+          state.userCoords = { lat: Number(latitude.toFixed(5)), lon: Number(longitude.toFixed(5)) };
+          state.selectedStores = getAvailableStoresForCity().slice(0, 3).map(s => s.id);
+          state.isLocating = false;
+          state.locationStatus = `GPS: ${detectedCity}${districtText}`;
+          generateWeekPlan();
+          syncSelectedStoresCatalogs(true);
+          render();
+        },
+        () => {
+          state.isLocating = false;
+          state.locationStatus = `Доступ к GPS закрыт — показаны магазины: ${state.city}`;
+          render();
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+      );
+    }
+
+    function openRecipeModal(dayIdx, mealIdx) {
+      const meal = state.weekPlan[dayIdx]?.meals[mealIdx];
+      if (!meal) return;
+      state.activeRecipeModal = {
+        dayIdx,
+        mealIdx,
+        recipe: meal.recipe,
+        mealMeta: meal,
+        completedSteps: []
+      };
+      render();
+    }
+
+    function closeRecipeModal() {
+      state.activeRecipeModal = null;
+      render();
+    }
+
+    function toggleRecipeStep(stepIdx) {
+      if (!state.activeRecipeModal) return;
+      const list = state.activeRecipeModal.completedSteps;
+      const pos = list.indexOf(stepIdx);
+      if (pos >= 0) list.splice(pos, 1);
+      else list.push(stepIdx);
+      render();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function toggleTimer(key, defaultSec) {
+      if (!state.timers[key]) {
+        state.timers[key] = { remaining: defaultSec, running: false, intervalId: null };
+      }
+      const t = state.timers[key];
+      if (t.running) {
+        clearInterval(t.intervalId);
+        t.running = false;
+        t.intervalId = null;
+      } else {
+        if (t.remaining <= 0) t.remaining = defaultSec;
+        t.running = true;
+        t.intervalId = setInterval(() => {
+          if (t.remaining > 1) {
+            t.remaining -= 1;
+            render();
+          } else {
+            clearInterval(t.intervalId);
+            t.remaining = 0;
+            t.running = false;
+            t.intervalId = null;
+            render();
+          }
+        }, 1000);
+      }
+      render();
+    }
+
+    function resetTimer(key, defaultSec) {
+      const t = state.timers[key];
+      if (t && t.intervalId) clearInterval(t.intervalId);
+      state.timers[key] = { remaining: defaultSec, running: false, intervalId: null };
+      render();
+    }
+
+    function renderProfileTab() {
+      const stores = getAvailableStoresForCity();
+      return `
+        <div class="space-y-4 pb-6">
+          <!-- Геопозиция и магазины -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Магазины рядом</h2>
+                <p class="text-xs text-slate-500">${state.locationStatus}</p>
+              </div>
+              <button
+                id="btn-gps"
+                class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-xs font-semibold transition flex items-center gap-1 shrink-0"
+                ${state.isLocating ? 'disabled' : ''}
+              >
+                <span>${state.isLocating ? '⏳' : '🎯'}</span>
+                <span>${state.isLocating ? 'Поиск...' : 'GPS'}</span>
+              </button>
+            </div>
+
+            <div class="mb-3">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Город в России</label>
+              <select id="select-city" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                ${Object.keys(CITIES_DATA).map(city => `
+                  <option value="${city}" ${state.city === city ? 'selected' : ''}>${city}</option>
+                `).join('')}
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              ${stores.map(st => {
+                const active = state.selectedStores.includes(st.id);
+                return `
+                  <button
+                    data-store-id="${st.id}"
+                    class="store-toggle flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+                      active
+                        ? 'border-brand-500 bg-brand-50/70 text-slate-900'
+                        : 'border-slate-200 bg-white text-slate-500 opacity-75'
+                    }"
+                  >
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold truncate">${st.name}</div>
+                      <div class="text-[10px] text-slate-500 truncate">${st.dist} • ${STORE_CATALOG_SOURCES[st.id]?.catalogUrl ? 'API вкл.' : 'URL заглушка'}</div>
+                    </div>
+                    <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center shrink-0 ml-1 ${
+                      active ? 'bg-brand-600 text-white' : 'bg-slate-200 text-slate-500'
+                    }">${active ? '✓' : '+'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Бюджет и приемы пищи -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-sm font-bold text-slate-900">Бюджет на неделю</span>
+                <span class="text-base font-extrabold text-brand-700">${state.weeklyBudget.toLocaleString('ru-RU')} ₽</span>
+              </div>
+              <input
+                id="range-budget"
+                type="range"
+                min="1500"
+                max="12000"
+                step="250"
+                value="${state.weeklyBudget}"
+                class="w-full accent-brand-600 cursor-pointer"
+              />
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>1 500 ₽</span>
+                <span>6 500 ₽</span>
+                <span>12 000 ₽</span>
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-sm font-bold text-slate-900 mb-2">Человек в семье</span>
+              <div class="grid grid-cols-5 gap-1.5">
+                ${[1, 2, 3, 4, 5].map(cnt => `
+                  <button
+                    data-people="${cnt}"
+                    class="people-btn py-2 rounded-xl text-xs font-bold border transition ${
+                      state.householdSize === cnt
+                        ? 'bg-brand-600 text-white border-brand-600'
+                        : 'bg-slate-50 text-slate-700 border-slate-200'
+                    }"
+                  >
+                    ${cnt === 5 ? '5+' : cnt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-sm font-bold text-slate-900 mb-2">Приёмов пищи в день</span>
+              <div class="grid grid-cols-3 gap-2">
+                ${[2, 3, 4].map(num => `
+                  <button
+                    data-meals="${num}"
+                    class="meals-btn py-2 rounded-xl text-xs font-bold border transition ${
+                      state.mealsPerDay === num
+                        ? 'bg-brand-600 text-white border-brand-600'
+                        : 'bg-slate-50 text-slate-700 border-slate-200'
+                    }"
+                  >
+                    ${num === 4 ? '3 + перекус' : `${num} приёма`}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-slate-900">Готовка впрок (кастрюля / форма)</div>
+                <div class="text-[11px] text-slate-500">Супы и горячее на 2–3 дня без лишней готовки</div>
+              </div>
+              <button
+                id="toggle-batch"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold border transition shrink-0 ${
+                  state.batchCooking
+                    ? 'bg-brand-600 text-white border-brand-600'
+                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                }"
+              >
+                ${state.batchCooking ? 'Вкл' : 'Выкл'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Кухонная техника -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+            <h2 class="text-sm font-bold text-slate-900 mb-0.5">Кухонная техника дома</h2>
+            <p class="text-xs text-slate-500 mb-3">Подберём рецепты только под доступные приборы</p>
+            <div class="grid grid-cols-2 gap-2">
+              ${APPLIANCES_LIST.map(app => {
+                const active = state.appliances.includes(app.id);
+                return `
+                  <button
+                    data-app-id="${app.id}"
+                    class="app-toggle flex items-center gap-2 p-2.5 rounded-xl border text-left text-xs font-semibold transition ${
+                      active
+                        ? 'border-brand-500 bg-brand-50 text-brand-700'
+                        : 'border-slate-200 bg-slate-50 text-slate-500'
+                    }"
+                  >
+                    <span class="text-base">${app.icon}</span>
+                    <span>${app.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Аллергены и стоп-лист -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 mb-2">Аллергены</h2>
+              <div class="flex flex-wrap gap-1.5">
+                ${DEFAULT_ALLERGENS.map(al => {
+                  const active = state.allergens.includes(al);
+                  return `
+                    <button
+                      data-allergen="${al}"
+                      class="allergen-toggle px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                        active
+                          ? 'bg-rose-600 text-white border-rose-600'
+                          : 'bg-slate-50 text-slate-700 border-slate-200'
+                      }"
+                    >
+                      ${active ? '✕ ' : ''}${al}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-900 mb-1">Не люблю (через запятую)</label>
+              <input
+                id="input-dislikes"
+                type="text"
+                value="${state.dislikesInput}"
+                placeholder="Например: сельдерей, кинза, гречка"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </div>
+          </div>
+
+          <button
+            id="btn-regen-profile"
+            class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-brand-600/20 transition"
+          >
+            Обновить рацион под настройки
+          </button>
+        </div>
+      `;
+    }
+
+    function renderPantryTab() {
+      return `
+        <div class="space-y-4 pb-6">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+            <h2 class="text-sm font-bold text-slate-900 mb-1">Продукты уже дома (0 ₽)</h2>
+            <p class="text-xs text-slate-500 mb-3">Учтём остатки в блюдах и не включим их в список покупок</p>
+
+            <form id="form-pantry" class="flex gap-2 mb-3">
+              <input
+                id="input-pantry"
+                type="text"
+                value="${state.pantryInput}"
+                placeholder="Добавить продукт (например, творог)..."
+                class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-bold hover:bg-brand-700">
+                +
+              </button>
+            </form>
+
+            <div class="mb-3">
+              <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Быстрые теги</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${QUICK_PANTRY_TAGS.map(tag => {
+                  const inPantry = state.pantry.some(p => p.toLowerCase() === tag.toLowerCase());
+                  return `
+                    <button
+                      data-tag="${tag}"
+                      class="pantry-tag px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                        inPantry
+                          ? 'bg-brand-100 text-brand-700 border-brand-300'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      }"
+                    >
+                      ${inPantry ? '✓ ' : '+ '}${tag}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-3">
+              <div class="text-xs font-bold text-slate-700 mb-2">В холодильнике (${state.pantry.length})</div>
+              ${state.pantry.length === 0 ? `
+                <p class="text-xs text-slate-400 py-3 text-center">Пока пусто — выберите теги выше или впишите продукт</p>
+              ` : `
+                <div class="flex flex-wrap gap-2">
+                  ${state.pantry.map((item, idx) => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-xs font-semibold text-brand-800">
+                      <span>${item}</span>
+                      <button data-pantry-idx="${idx}" class="pantry-remove text-brand-600 hover:text-rose-600 font-bold">×</button>
+                    </span>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <button
+            id="btn-regen-pantry"
+            class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition"
+          >
+            Пересобрать меню с учётом холодильника
+          </button>
+        </div>
+      `;
+    }
+
+    function renderPlanTab() {
+      return `
+        <div class="space-y-4 pb-6">
+          <div class="flex items-center justify-between bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
+            <div>
+              <div class="text-xs text-slate-500">Рацион на 7 дней • ${state.city} • ${state.householdSize} чел.</div>
+              <div class="text-sm font-bold text-slate-900">${state.mealsPerDay === 4 ? '4 приёма пищи в день' : `${state.mealsPerDay} приёма пищи в день`}${state.batchCooking ? ' • Впрок' : ''}</div>
+            </div>
+            <button
+              id="btn-regen-plan"
+              class="px-3 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold border border-brand-200 transition"
+            >
+              ↻ Новая неделя
+            </button>
+          </div>
+
+          ${state.weekPlan.map((day, dIdx) => {
+            const dayKcal = day.meals.reduce((acc, m) => acc + m.recipe.kcal * (state.householdSize || 1), 0);
+            return `
+              <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span class="text-sm font-extrabold text-slate-900">${day.dayName}</span>
+                  <span class="text-xs font-semibold text-slate-500">${dayKcal} ккал</span>
+                </div>
+
+                <div class="space-y-2">
+                  ${day.meals.map((m, mIdx) => {
+                    const r = m.recipe;
+                    const storeName = ALL_STORE_NAMES[r.promoStore] || 'Магазин';
+                    const homeCount = r.ingredients.filter(ing => isIngredientInPantry(ing.name)).length;
+                    return `
+                      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                        <div class="flex items-start justify-between gap-2">
+                          <button
+                            data-open-day="${dIdx}"
+                            data-open-meal="${mIdx}"
+                            class="open-recipe-btn flex items-start gap-2.5 text-left flex-1 min-w-0"
+                          >
+                            <span class="text-2xl leading-none mt-0.5">${r.emoji}</span>
+                            <div class="min-w-0 flex-1">
+                              <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700">${m.slot}</span>
+                                <span class="text-[10px] text-slate-400">• ${m.isLeftover ? 'Разогреть • 5 мин' : r.cookTime}</span>
+                                ${m.cookBatchDays > 1 && !m.isLeftover ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">В кастрюле на ${m.cookBatchDays} дн.</span>` : ''}
+                                ${m.isLeftover ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">Из вчерашней кастрюли</span>` : ''}
+                                ${homeCount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Дома: ${homeCount}</span>` : ''}
+                              </div>
+                              <div class="text-xs font-bold text-slate-900 leading-snug mt-0.5">${r.title}</div>
+                              <div class="text-[11px] text-slate-500 mt-1">
+                                ${r.kcal} ккал • Б ${r.protein} / Ж ${r.fat} / У ${r.carbs}
+                              </div>
+                              <div class="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80">
+                                <span>${storeName}: ${r.promoLabel}</span>
+                              </div>
+                            </div>
+                          </button>
+
+                          <div class="flex flex-col gap-1 shrink-0">
+                            <button
+                              data-open-day="${dIdx}"
+                              data-open-meal="${mIdx}"
+                              class="open-recipe-btn px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                            >
+                              Рецепт
+                            </button>
+                            <button
+                              data-rep-day="${dIdx}"
+                              data-rep-meal="${mIdx}"
+                              class="replace-meal-btn px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-500 hover:text-brand-700 hover:border-brand-300"
+                            >
+                              Заменить
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderShoppingTab() {
+      const { groups, totalCost, totalSavings } = computeShoppingList();
+      const diff = state.weeklyBudget - totalCost;
+      const withinBudget = diff >= 0;
+
+      return `
+        <div class="space-y-4 pb-6">
+          <!-- Статус подключения каталогов магазинов -->
+          <div class="bg-white rounded-2xl px-3.5 py-2.5 shadow-sm border border-slate-100 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-slate-800 truncate">${state.lastCatalogSyncText}</div>
+              <div class="text-[10px] text-slate-400 truncate">Обновляет цены и наличие по выбранным сетям</div>
+            </div>
+            <button
+              id="btn-sync-catalogs"
+              class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-[11px] font-semibold shrink-0 transition"
+              ${state.isSyncingCatalogs ? 'disabled' : ''}
+            >
+              ${state.isSyncingCatalogs ? '⏳' : '↻ Цены'}
+            </button>
+          </div>
+
+          <!-- Сводка по бюджету -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-500">Расчётная корзина</span>
+              <span class="text-lg font-extrabold text-slate-900">${totalCost.toLocaleString('ru-RU')} ₽</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">Лимит бюджета</span>
+              <span class="font-bold text-slate-700">${state.weeklyBudget.toLocaleString('ru-RU')} ₽</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">Примерная экономия по акциям</span>
+              <span class="font-bold text-brand-700">~${totalSavings.toLocaleString('ru-RU')} ₽</span>
+            </div>
+
+            <div class="p-2.5 rounded-xl text-xs font-semibold ${
+              withinBudget
+                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                : 'bg-rose-50 text-rose-800 border border-rose-200'
+            }">
+              ${withinBudget
+                ? `✓ Укладываетесь в бюджет (остаток ${diff.toLocaleString('ru-RU')} ₽)`
+                : `⚠ Выше бюджета на ${Math.abs(diff).toLocaleString('ru-RU')} ₽ — снизьте лимит или замените дорогие блюда`
+              }
+            </div>
+          </div>
+
+          ${groups.length === 0 ? `
+            <div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-100">
+              Все ингредиенты уже есть в холодильнике или рацион ещё не сформирован.
+            </div>
+          ` : groups.map(group => {
+            const storeSubtotal = group.items.reduce((s, it) => s + it.price, 0);
+            return `
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span class="text-sm font-bold text-slate-900">${group.storeName}</span>
+                  <span class="text-xs font-bold text-brand-700">${storeSubtotal.toLocaleString('ru-RU')} ₽</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${group.items.map(item => {
+                    const checked = item.ids.every(id => !!state.purchasedIds[id]);
+                    return `
+                      <button
+                        data-item-ids="${item.ids.join('|')}"
+                        class="shop-item-btn w-full flex items-center justify-between gap-2 p-2 rounded-xl text-left transition ${
+                          checked ? 'bg-slate-50 text-slate-400 line-through' : 'bg-slate-50/70 hover:bg-slate-100 text-slate-800'
+                        }"
+                      >
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="w-5 h-5 rounded-md border flex items-center justify-center text-xs shrink-0 ${
+                            checked ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 bg-white'
+                          }">${checked ? '✓' : ''}</span>
+                          <div class="min-w-0">
+                            <div class="text-xs font-semibold truncate">${item.name}</div>
+                            <div class="text-[10px] ${item.inStock === false ? 'text-rose-600 font-semibold' : 'text-slate-400'}">${item.amount}${item.count > 1 ? ` × ${item.count}` : ''} • ${item.inStock === false ? 'Нет в наличии' : item.promoLabel}${item.isLive ? ' • Live' : ''}</div>
+                          </div>
+                        </div>
+                        <span class="text-xs font-bold shrink-0">${item.price} ₽</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderRecipeModal() {
+      const modal = state.activeRecipeModal;
+      if (!modal) return '';
+      const r = modal.recipe;
+      const appObj = APPLIANCES_LIST.find(a => a.id === r.appliance);
+      const storeName = ALL_STORE_NAMES[r.promoStore] || 'Магазин';
+
+      return `
+        <div id="recipe-backdrop" class="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[1px] flex items-end justify-center">
+          <div class="w-full max-w-md bg-white rounded-t-3xl max-h-[88vh] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
+            <div class="p-4 bg-gradient-to-r ${r.bannerBg} flex items-start justify-between gap-3 border-b border-black/5">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-white/80 flex items-center justify-center text-2xl shadow-sm">${r.emoji}</div>
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-600">${r.mealType} • ${r.cookTime} • ${r.difficulty}</div>
+                  <h3 class="text-base font-extrabold text-slate-900 leading-tight">${r.title}</h3>
+                </div>
+              </div>
+              <button id="btn-close-recipe" class="w-8 h-8 rounded-full bg-white/85 text-slate-700 font-bold flex items-center justify-center shrink-0">✕</button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-4 no-scrollbar">
+              <!-- КБЖУ и техника -->
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-800">${r.kcal} ккал</span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Б ${r.protein} • Ж ${r.fat} • У ${r.carbs}</span>
+                ${appObj ? `<span class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 font-semibold border border-brand-200">${appObj.icon} ${appObj.label}</span>` : ''}
+              </div>
+
+              <!-- Ингредиенты -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Ингредиенты</h4>
+                  <span class="text-[11px] text-amber-700 font-semibold">${storeName} (${r.promoLabel})</span>
+                </div>
+                <div class="space-y-1.5">
+                  ${r.ingredients.map(ing => {
+                    const inHome = isIngredientInPantry(ing.name);
+                    const mult = (state.householdSize || 1) * (modal.mealMeta?.cookBatchDays || 1);
+                    const dispAmount = scaleAmountString(ing.amount, mult);
+                    const dispPrice = Math.round(ing.price * mult);
+                    return `
+                      <div class="flex items-center justify-between text-xs p-2 rounded-xl bg-slate-50 border border-slate-100">
+                        <div>
+                          <span class="font-semibold text-slate-800">${ing.name}</span>
+                          <span class="text-slate-400 ml-1">${dispAmount}</span>
+                        </div>
+                        ${inHome
+                          ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold">Дома (0 ₽)</span>`
+                          : `<span class="font-bold text-slate-700">${dispPrice} ₽</span>`
+                        }
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Пошаговые инструкции + таймеры -->
+              <div>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Приготовление</h4>
+                <div class="space-y-2.5">
+                  ${r.steps.map((st, idx) => {
+                    const done = modal.completedSteps.includes(idx);
+                    const tKey = `${r.id}_${idx}`;
+                    const tState = state.timers[tKey];
+                    const currentSec = tState ? tState.remaining : st.timerSec;
+                    const isRunning = tState ? tState.running : false;
+
+                    return `
+                      <div class="p-3 rounded-2xl border ${done ? 'bg-slate-50 border-slate-200 opacity-70' : 'bg-white border-slate-200'} space-y-2">
+                        <button data-step-idx="${idx}" class="recipe-step-btn w-full flex items-start gap-2.5 text-left">
+                          <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 ${
+                            done ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700'
+                          }">${done ? '✓' : idx + 1}</span>
+                          <span class="text-xs text-slate-800 leading-relaxed ${done ? 'line-through' : ''}">${st.text}</span>
+                        </button>
+
+                        ${st.timerSec ? `
+                          <div class="flex items-center justify-between pl-7 pt-1">
+                            <span class="text-xs font-mono font-bold ${isRunning ? 'text-brand-700' : 'text-slate-600'}">
+                              ⏱ ${formatTime(currentSec)}
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                              <button
+                                data-timer-key="${tKey}"
+                                data-timer-sec="${st.timerSec}"
+                                class="timer-toggle-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                                  isRunning ? 'bg-amber-100 text-amber-800' : 'bg-brand-600 text-white'
+                                }"
+                              >
+                                ${isRunning ? 'Пауза' : 'Старт'}
+                              </button>
+                              <button
+                                data-timer-key="${tKey}"
+                                data-timer-sec="${st.timerSec}"
+                                class="timer-reset-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600"
+                              >
+                                Сброс
+                              </button>
+                            </div>
+                          </div>
+                        ` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <button
+                data-rep-day="${modal.dayIdx}"
+                data-rep-meal="${modal.mealIdx}"
+                class="replace-meal-btn w-full py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700"
+              >
+                ↻ Заменить это блюдо на другое
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('app');
+      if (!root) return;
+
+      const activeElement = document.activeElement;
+      const activeId = activeElement ? activeElement.id : null;
+      const selStart = activeElement && typeof activeElement.selectionStart === 'number' ? activeElement.selectionStart : null;
+
+      root.innerHTML = `
+        <!-- Верхняя шапка -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">SM</div>
+            <div>
+              <h1 class="text-sm font-extrabold text-slate-900 leading-none">SmartMeal</h1>
+              <p class="text-[11px] text-slate-500 mt-0.5">${state.city} • ${state.selectedStores.length} маг.</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-200">
+            ${state.weeklyBudget.toLocaleString('ru-RU')} ₽/нед
+          </span>
+        </header>
+
+        <!-- Основной контент -->
+        <main class="flex-1 px-4 pt-3 overflow-y-auto no-scrollbar">
+          ${state.activeTab === 'profile' ? renderProfileTab() : ''}
+          ${state.activeTab === 'pantry' ? renderPantryTab() : ''}
+          ${state.activeTab === 'plan' ? renderPlanTab() : ''}
+          ${state.activeTab === 'shopping' ? renderShoppingTab() : ''}
+        </main>
+
+        <!-- Нижняя навигация -->
+        <nav class="sticky bottom-0 z-30 bg-white border-t border-slate-200 grid grid-cols-4 py-1.5 px-1">
+          ${[
+            { id: 'profile', label: 'Профиль', icon: '⚙️' },
+            { id: 'pantry', label: 'Дома', icon: '🧊' },
+            { id: 'plan', label: 'Рацион', icon: '🥗' },
+            { id: 'shopping', label: 'Покупки', icon: '🛒' }
+          ].map(tab => {
+            const active = state.activeTab === tab.id;
+            return `
+              <button
+                data-tab="${tab.id}"
+                class="nav-tab flex flex-col items-center justify-center py-1 rounded-xl transition ${
+                  active ? 'text-brand-700 font-bold bg-brand-50/70' : 'text-slate-500 font-medium'
+                }"
+              >
+                <span class="text-base leading-none">${tab.icon}</span>
+                <span class="text-[10px] mt-1">${tab.label}</span>
+              </button>
+            `;
+          }).join('')}
+        </nav>
+
+        ${renderRecipeModal()}
+      `;
+
+      bindEvents();
+
+      if (activeId) {
+        const el = document.getElementById(activeId);
+        if (el) {
+          el.focus();
+          if (selStart !== null && typeof el.setSelectionRange === 'number') {
+            el.setSelectionRange(selStart, selStart);
+          }
+        }
+      }
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          if (state.activeTab === 'shopping') {
+            syncSelectedStoresCatalogs(false);
+          }
+          render();
+        });
+      });
+
+      const btnGps = document.getElementById('btn-gps');
+      if (btnGps) btnGps.addEventListener('click', requestGeolocation);
+
+      const selectCity = document.getElementById('select-city');
+      if (selectCity) {
+        selectCity.addEventListener('change', (e) => {
+          state.city = e.target.value;
+          state.locationStatus = `Выбран город: ${state.city}`;
+          state.selectedStores = getAvailableStoresForCity().slice(0, 3).map(s => s.id);
+          generateWeekPlan();
+          render();
+        });
+      }
+
+      document.querySelectorAll('.store-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.storeId;
+          if (state.selectedStores.includes(id)) {
+            if (state.selectedStores.length > 1) {
+              state.selectedStores = state.selectedStores.filter(x => x !== id);
+            }
+          } else {
+            state.selectedStores.push(id);
+          }
+          render();
+        });
+      });
+
+      const rangeBudget = document.getElementById('range-budget');
+      if (rangeBudget) {
+        rangeBudget.addEventListener('input', (e) => {
+          state.weeklyBudget = Number(e.target.value);
+          render();
+        });
+      }
+
+      document.querySelectorAll('.people-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.householdSize = Number(btn.dataset.people);
+          render();
+        });
+      });
+
+      const toggleBatch = document.getElementById('toggle-batch');
+      if (toggleBatch) {
+        toggleBatch.addEventListener('click', () => {
+          state.batchCooking = !state.batchCooking;
+          generateWeekPlan();
+          render();
+        });
+      }
+
+      document.querySelectorAll('.meals-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mealsPerDay = Number(btn.dataset.meals);
+          generateWeekPlan();
+          render();
+        });
+      });
+
+      document.querySelectorAll('.app-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.appId;
+          if (state.appliances.includes(id)) {
+            if (state.appliances.length > 1) {
+              state.appliances = state.appliances.filter(x => x !== id);
+            }
+          } else {
+            state.appliances.push(id);
+          }
+          generateWeekPlan();
+          render();
+        });
+      });
+
+      document.querySelectorAll('.allergen-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const al = btn.dataset.allergen;
+          if (state.allergens.includes(al)) {
+            state.allergens = state.allergens.filter(x => x !== al);
+          } else {
+            state.allergens.push(al);
+          }
+          generateWeekPlan();
+          render();
+        });
+      });
+
+      const inputDislikes = document.getElementById('input-dislikes');
+      if (inputDislikes) {
+        inputDislikes.addEventListener('input', (e) => {
+          state.dislikesInput = e.target.value;
+        });
+      }
+
+      ['btn-regen-profile', 'btn-regen-pantry', 'btn-regen-plan'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.addEventListener('click', () => {
+            generateWeekPlan();
+            syncSelectedStoresCatalogs(false);
+            state.activeTab = 'plan';
+            render();
+          });
+        }
+      });
+
+      const formPantry = document.getElementById('form-pantry');
+      if (formPantry) {
+        formPantry.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = state.pantryInput.trim();
+          if (val && !state.pantry.some(p => p.toLowerCase() === val.toLowerCase())) {
+            state.pantry.push(val);
+          }
+          state.pantryInput = '';
+          render();
+        });
+      }
+
+      const inputPantry = document.getElementById('input-pantry');
+      if (inputPantry) {
+        inputPantry.addEventListener('input', (e) => {
+          state.pantryInput = e.target.value;
+        });
+      }
+
+      document.querySelectorAll('.pantry-tag').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tag = btn.dataset.tag;
+          const idx = state.pantry.findIndex(p => p.toLowerCase() === tag.toLowerCase());
+          if (idx >= 0) state.pantry.splice(idx, 1);
+          else state.pantry.push(tag);
+          render();
+        });
+      });
+
+      document.querySelectorAll('.pantry-remove').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.dataset.pantryIdx);
+          state.pantry.splice(idx, 1);
+          render();
+        });
+      });
+
+      document.querySelectorAll('.open-recipe-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openRecipeModal(Number(btn.dataset.openDay), Number(btn.dataset.openMeal));
+        });
+      });
+
+      document.querySelectorAll('.replace-meal-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          replaceMealInPlan(Number(btn.dataset.repDay), Number(btn.dataset.repMeal));
+        });
+      });
+
+      document.querySelectorAll('.shop-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ids = btn.dataset.itemIds.split('|');
+          const allChecked = ids.every(id => !!state.purchasedIds[id]);
+          ids.forEach(id => {
+            if (allChecked) delete state.purchasedIds[id];
+            else state.purchasedIds[id] = true;
+          });
+          render();
+        });
+      });
+
+      const btnCloseRecipe = document.getElementById('btn-close-recipe');
+      if (btnCloseRecipe) btnCloseRecipe.addEventListener('click', closeRecipeModal);
+
+      const backdrop = document.getElementById('recipe-backdrop');
+      if (backdrop) {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeRecipeModal();
+        });
+      }
+
+      document.querySelectorAll('.recipe-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggleRecipeStep(Number(btn.dataset.stepIdx));
+        });
+      });
+
+      document.querySelectorAll('.timer-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          toggleTimer(btn.dataset.timerKey, Number(btn.dataset.timerSec));
+        });
+      });
+
+      document.querySelectorAll('.timer-reset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          resetTimer(btn.dataset.timerKey, Number(btn.dataset.timerSec));
+        });
+      });
+
+      const btnSyncCatalogs = document.getElementById('btn-sync-catalogs');
+      if (btnSyncCatalogs) {
+        btnSyncCatalogs.addEventListener('click', () => syncSelectedStoresCatalogs(true));
+      }
+    }
+
+    generateWeekPlan();
+    syncSelectedStoresCatalogs();
+    render();
+  </script>
+</body>
+</html>
