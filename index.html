@@ -130,7 +130,17 @@
     // 'https://smartmeal-api.ваш-ник.workers.dev'), и все магазины
     // автоматически начнут подтягивать живые цены и акции по вашим координатам!
     // =========================================================================
-    const AI_CATALOG_ENDPOINT = 'https://broad-sound-b7a2.temsin2002.workers.dev/'; // <-- ВСТАВЬТЕ СЮДА ССЫЛКУ НА ВАШ CLOUDFLARE WORKER
+    // =========================================================================
+    // ЭНДПОИНТ ДЛЯ ДИНАМИЧЕСКОЙ ГЕНЕРАЦИИ / ПОИСКА РЕЦЕПТОВ (LLM / ВЕБ-ПОИСК)
+    // Если указать URL (например, вашего Cloudflare Worker), приложение будет
+    // запрашивать новые рецепты под пожелания, технику, аллергены и продукты дома.
+    // Если URL пустой или сеть недоступна — используется кэш и локальный резерв.
+    // =========================================================================
+    const RECIPES_ENDPOINT = ''; // <-- ВСТАВЬТЕ СЮДА ССЫЛКУ НА ВАШ ЭНДПОИНТ РЕЦЕПТОВ
+    const RECIPES_API_KEY  = ''; // <-- Опционально: токен доступа
+    const CACHE_STORAGE_KEY = 'smartmeal_week_cache_v1';
+
+    const AI_CATALOG_ENDPOINT = ''; // <-- ВСТАВЬТЕ СЮДА ССЫЛКУ НА ВАШ CLOUDFLARE WORKER
     const AI_CATALOG_API_KEY  = ''; // <-- Опционально: свой секретный ключ доступа к Worker
 
     const STORE_CATALOG_SOURCES = {
@@ -179,18 +189,20 @@
     const QUICK_PANTRY_TAGS = ['Рис', 'Гречка', 'Яйца', 'Куриное филе', 'Овсянка', 'Картофель', 'Творог', 'Макароны', 'Лук', 'Морковь'];
 
     const RECIPES_CATALOG = [
+      // --- ЗАВТРАКИ ---
       {
         id: 'r1', batchCookable: false, servGrams: 320,
+        tags: ['quick', 'sweet', 'healthy'],
         title: 'Овсяная каша с яблоком и корицей',
         mealType: 'Завтрак',
-        cookTime: '10 мин',
+        cookTime: '10 мин', cookMinutes: 10,
         difficulty: 'Легко',
         kcal: 360, protein: 12, fat: 9, carbs: 56,
         appliance: 'stove',
         allergens: ['Глютен'],
         dislikes: ['овсянка', 'яблоки', 'корица'],
         promoStore: 'pyaterochka',
-        promoLabel: 'Акция −25%',
+        promoLabel: 'Базовый',
         emoji: '🥣',
         bannerBg: 'from-amber-100 to-orange-100',
         ingredients: [
@@ -206,10 +218,117 @@
         ]
       },
       {
+        id: 'r4', batchCookable: true, batchDays: 2, servGrams: 260,
+        tags: ['sweet', 'healthy', 'oven'],
+        title: 'Творожная запеканка с изюмом и ванилью',
+        mealType: 'Завтрак',
+        cookTime: '30 мин', cookMinutes: 30,
+        difficulty: 'Легко',
+        kcal: 340, protein: 28, fat: 11, carbs: 26,
+        appliance: 'oven',
+        allergens: ['Лактоза', 'Яйца'],
+        dislikes: ['творог', 'яйца'],
+        promoStore: 'vkusvill',
+        promoLabel: 'Свежий урожай',
+        emoji: '🧁',
+        bannerBg: 'from-rose-100 to-amber-100',
+        ingredients: [
+          { name: 'Творог 5%', amount: '200 г', price: 64 },
+          { name: 'Яйцо куриное', amount: '1 шт.', price: 12 },
+          { name: 'Сметана 15%', amount: '2 ст. л.', price: 18 },
+          { name: 'Ванилин', amount: 'щепотка', price: 6 }
+        ],
+        steps: [
+          { text: 'Разомните творог вилкой и смешайте с яйцом, сметаной и ванилином до однородности.', timerSec: 180 },
+          { text: 'Переложите массу в смазанную форму и поставьте в духовку при 180 °C.', timerSec: 1500 }
+        ]
+      },
+      {
+        id: 'r8', batchCookable: false, servGrams: 240,
+        tags: ['quick', 'healthy', 'savory'],
+        title: 'Шакшука с томатами, перцем и зеленью',
+        mealType: 'Завтрак',
+        cookTime: '12 мин', cookMinutes: 12,
+        difficulty: 'Легко',
+        kcal: 330, protein: 21, fat: 22, carbs: 11,
+        appliance: 'stove',
+        allergens: ['Яйца'],
+        dislikes: ['яйца', 'омлет', 'помидоры', 'томаты', 'перец'],
+        promoStore: 'dixy',
+        promoLabel: 'Акция дня',
+        emoji: '🍳',
+        bannerBg: 'from-red-100 to-orange-100',
+        ingredients: [
+          { name: 'Яйцо куриное', amount: '3 шт.', price: 36 },
+          { name: 'Томаты черри', amount: '6 шт.', price: 35 },
+          { name: 'Перец сладкий', amount: '0.5 шт.', price: 24 },
+          { name: 'Свежая зелень', amount: '10 г', price: 14 }
+        ],
+        steps: [
+          { text: 'Нарежьте сладкий перец и томаты, потушите на сковороде 4 минуты до мягкости.', timerSec: 240 },
+          { text: 'Сделайте углубления, разбейте туда яйца, посолите и готовьте под крышкой до схватывания белка.', timerSec: 300 }
+        ]
+      },
+      {
+        id: 'r12', batchCookable: false, servGrams: 270,
+        tags: ['quick', 'festive', 'healthy'],
+        title: 'Брускетта с творожным сыром, авокадо и яйцом пашот',
+        mealType: 'Завтрак',
+        cookTime: '12 мин', cookMinutes: 12,
+        difficulty: 'Легко',
+        kcal: 410, protein: 18, fat: 24, carbs: 31,
+        appliance: 'stove',
+        allergens: ['Глютен', 'Лактоза', 'Яйца'],
+        dislikes: ['авокадо', 'сыр', 'яйца', 'хлеб'],
+        promoStore: 'vkusvill',
+        promoLabel: 'Бранч-хит',
+        emoji: '🥑',
+        bannerBg: 'from-lime-100 to-emerald-100',
+        ingredients: [
+          { name: 'Хлеб цельнозерновой', amount: '2 ломтика', price: 18 },
+          { name: 'Творожный сыр', amount: '50 г', price: 38 },
+          { name: 'Авокадо', amount: '0.5 шт.', price: 55 },
+          { name: 'Яйцо куриное', amount: '1 шт.', price: 12 }
+        ],
+        steps: [
+          { text: 'Подсушите ломтики хлеба на сухой сковороде и намажьте творожным сыром.', timerSec: 120 },
+          { text: 'Сварите яйцо пашот в кипящей воде с каплей уксуса (3 минуты), выложите сверху ломтики авокадо и яйцо.', timerSec: 180 }
+        ]
+      },
+      {
+        id: 'r13', batchCookable: false, servGrams: 250,
+        tags: ['quick', 'sweet'],
+        title: 'Сырники на сковороде со сметаной',
+        mealType: 'Завтрак',
+        cookTime: '15 мин', cookMinutes: 15,
+        difficulty: 'Легко',
+        kcal: 390, protein: 26, fat: 15, carbs: 34,
+        appliance: 'stove',
+        allergens: ['Глютен', 'Лактоза', 'Яйца'],
+        dislikes: ['творог', 'сырники', 'сметана'],
+        promoStore: 'pyaterochka',
+        promoLabel: 'Выгодно',
+        emoji: '🥞',
+        bannerBg: 'from-amber-100 to-yellow-100',
+        ingredients: [
+          { name: 'Творог 5%', amount: '180 г', price: 58 },
+          { name: 'Яйцо куриное', amount: '1 шт.', price: 12 },
+          { name: 'Мука пшеничная', amount: '2 ст. л.', price: 8 },
+          { name: 'Сметана 15%', amount: '30 г', price: 14 }
+        ],
+        steps: [
+          { text: 'Смешайте творог, яйцо и муку, сформируйте 4 аккуратных сырника.', timerSec: 180 },
+          { text: 'Обжарьте на среднем огне по 3–4 минуты с каждой стороны до румяной корочки.', timerSec: 420 }
+        ]
+      },
+
+      // --- ОБЕДЫ ---
+      {
         id: 'r2', batchCookable: true, batchDays: 2, servGrams: 360,
+        tags: ['healthy', 'hearty'],
         title: 'Куриное филе с гречкой и овощами',
         mealType: 'Обед',
-        cookTime: '25 мин',
+        cookTime: '25 мин', cookMinutes: 25,
         difficulty: 'Легко',
         kcal: 520, protein: 42, fat: 12, carbs: 58,
         appliance: 'stove',
@@ -232,10 +351,142 @@
         ]
       },
       {
+        id: 'r5', batchCookable: true, batchDays: 3, servGrams: 380,
+        tags: ['healthy', 'soup'],
+        title: 'Крем-суп из тыквы и моркови со сливками',
+        mealType: 'Обед',
+        cookTime: '25 мин', cookMinutes: 25,
+        difficulty: 'Легко',
+        kcal: 310, protein: 8, fat: 10, carbs: 45,
+        appliance: 'blender',
+        allergens: ['Лактоза'],
+        dislikes: ['тыква', 'морковь', 'суп'],
+        promoStore: 'perekrestok',
+        promoLabel: 'Выгодно −20%',
+        emoji: '🎃',
+        bannerBg: 'from-orange-100 to-yellow-100',
+        ingredients: [
+          { name: 'Тыква очищенная', amount: '250 г', price: 38 },
+          { name: 'Морковь', amount: '1 шт.', price: 16 },
+          { name: 'Лук репчатый', amount: '0.5 шт.', price: 8 },
+          { name: 'Сливки 10%', amount: '60 мл', price: 25 }
+        ],
+        steps: [
+          { text: 'Нарежьте тыкву, морковь и лук, отварите в небольшом количестве воды до мягкости.', timerSec: 900 },
+          { text: 'Измельчите овощи погружным блендером с добавлением сливок до кремовой текстуры.', timerSec: 120 }
+        ]
+      },
+      {
+        id: 'r9', batchCookable: true, batchDays: 2, servGrams: 370,
+        tags: ['hearty'],
+        title: 'Паста Болоньезе с говядиной и томатами',
+        mealType: 'Обед',
+        cookTime: '28 мин', cookMinutes: 28,
+        difficulty: 'Легко',
+        kcal: 560, protein: 34, fat: 17, carbs: 64,
+        appliance: 'stove',
+        allergens: ['Глютен'],
+        dislikes: ['макароны', 'паста', 'говядина', 'томаты'],
+        promoStore: 'perekrestok',
+        promoLabel: 'Выгодно',
+        emoji: '🍝',
+        bannerBg: 'from-rose-100 to-red-100',
+        ingredients: [
+          { name: 'Макароны из твёрдых сортов', amount: '90 г', price: 21 },
+          { name: 'Говядина мякоть', amount: '150 г', price: 115 },
+          { name: 'Томатный соус', amount: '80 г', price: 24 }
+        ],
+        steps: [
+          { text: 'Отварите макароны в подсоленной воде до состояния al dente.', timerSec: 540 },
+          { text: 'Обжарьте говядину, добавьте томатный соус и потушите до мягкости, затем смешайте с макаронами.', timerSec: 900 }
+        ]
+      },
+      {
+        id: 'r14', batchCookable: false, servGrams: 340,
+        tags: ['quick', 'healthy'],
+        title: 'Вок с индейкой, стручковой фасолью и соевым соусом',
+        mealType: 'Обед',
+        cookTime: '14 мин', cookMinutes: 14,
+        difficulty: 'Легко',
+        kcal: 430, protein: 39, fat: 11, carbs: 42,
+        appliance: 'stove',
+        allergens: [],
+        dislikes: ['индейка', 'фасоль', 'рис'],
+        promoStore: 'magnit',
+        promoLabel: 'Экспресс-обед',
+        emoji: '🥡',
+        bannerBg: 'from-emerald-100 to-lime-100',
+        ingredients: [
+          { name: 'Филе индейки', amount: '170 г', price: 89 },
+          { name: 'Стручковая фасоль', amount: '100 г', price: 32 },
+          { name: 'Рис длиннозёрный', amount: '70 г', price: 15 },
+          { name: 'Соевый соус', amount: '1 ст. л.', price: 9 }
+        ],
+        steps: [
+          { text: 'Поставьте вариться рис, параллельно нарежьте индейку тонкими полосками.', timerSec: 600 },
+          { text: 'Быстро обжарьте индейку и фасоль на сильном огне 6 минут, влейте соевый соус и подавайте с рисом.', timerSec: 360 }
+        ]
+      },
+      {
+        id: 'r15', batchCookable: true, batchDays: 3, servGrams: 400,
+        tags: ['soup', 'hearty'],
+        title: 'Домашний куриный суп с лапшой и зеленью',
+        mealType: 'Обед',
+        cookTime: '30 мин', cookMinutes: 30,
+        difficulty: 'Легко',
+        kcal: 370, protein: 29, fat: 10, carbs: 39,
+        appliance: 'stove',
+        allergens: ['Глютен'],
+        dislikes: ['суп', 'курица', 'лапша', 'морковь'],
+        promoStore: 'pyaterochka',
+        promoLabel: 'На 3 дня',
+        emoji: '🍜',
+        bannerBg: 'from-yellow-100 to-amber-100',
+        ingredients: [
+          { name: 'Куриное филе', amount: '160 г', price: 72 },
+          { name: 'Картофель', amount: '1 шт.', price: 12 },
+          { name: 'Морковь', amount: '0.5 шт.', price: 10 },
+          { name: 'Вермишель яичная', amount: '40 г', price: 12 }
+        ],
+        steps: [
+          { text: 'Отварите куриное филе с нарезанным картофелем и морковью 18 минут.', timerSec: 1080 },
+          { text: 'Достаньте курицу, разберите на волокна, верните в бульон вместе с вермишелью и варите ещё 5 минут.', timerSec: 300 }
+        ]
+      },
+      {
+        id: 'r16', batchCookable: false, servGrams: 350,
+        tags: ['festive', 'healthy'],
+        title: 'Тёплый салат с запечённой сёмгой и киноа',
+        mealType: 'Обед',
+        cookTime: '22 мин', cookMinutes: 22,
+        difficulty: 'Средне',
+        kcal: 510, protein: 35, fat: 24, carbs: 36,
+        appliance: 'oven',
+        allergens: ['Рыба и морепродукты'],
+        dislikes: ['рыба', 'сёмга', 'лосось', 'киноа'],
+        promoStore: 'azbuka',
+        promoLabel: 'Праздничный',
+        emoji: '🥗',
+        bannerBg: 'from-rose-100 to-pink-100',
+        ingredients: [
+          { name: 'Филе сёмги', amount: '170 г', price: 240 },
+          { name: 'Киноа или рис', amount: '70 г', price: 34 },
+          { name: 'Огурец свежий', amount: '1 шт.', price: 25 },
+          { name: 'Лимон', amount: '2 дольки', price: 12 }
+        ],
+        steps: [
+          { text: 'Отварите киноа до готовности, сёмгу сбрызните лимоном и запеките при 190 °C 14 минут.', timerSec: 840 },
+          { text: 'Соберите боул из киноа, свежего огурца и ломтиков горячей сёмги.', timerSec: 180 }
+        ]
+      },
+
+      // --- УЖИНЫ ---
+      {
         id: 'r3', batchCookable: true, batchDays: 2, servGrams: 380,
-        title: 'Запечённый минтай с картофелем',
+        tags: ['healthy', 'oven'],
+        title: 'Запечённый минтай с картофелем и лимоном',
         mealType: 'Ужин',
-        cookTime: '35 мин',
+        cookTime: '35 мин', cookMinutes: 35,
         difficulty: 'Легко',
         kcal: 440, protein: 36, fat: 11, carbs: 46,
         appliance: 'oven',
@@ -258,67 +509,18 @@
         ]
       },
       {
-        id: 'r4', batchCookable: true, batchDays: 2, servGrams: 260,
-        title: 'Творожная запеканка без муки',
-        mealType: 'Завтрак',
-        cookTime: '30 мин',
-        difficulty: 'Легко',
-        kcal: 340, protein: 28, fat: 11, carbs: 26,
-        appliance: 'oven',
-        allergens: ['Лактоза', 'Яйца'],
-        dislikes: ['творог', 'яйца'],
-        promoStore: 'vkusvill',
-        promoLabel: 'Свежий урожай',
-        emoji: '🧁',
-        bannerBg: 'from-rose-100 to-amber-100',
-        ingredients: [
-          { name: 'Творог 5%', amount: '200 г', price: 64 },
-          { name: 'Яйцо куриное', amount: '1 шт.', price: 12 },
-          { name: 'Сметана 15%', amount: '2 ст. л.', price: 18 },
-          { name: 'Ванилин', amount: 'щепотка', price: 6 }
-        ],
-        steps: [
-          { text: 'Разомните творог вилкой и смешайте с яйцом, сметаной и ванилином до однородности.', timerSec: 180 },
-          { text: 'Переложите массу в смазанную форму и поставьте в духовку при 180 °C.', timerSec: 1500 }
-        ]
-      },
-      {
-        id: 'r5', batchCookable: true, batchDays: 3, servGrams: 380,
-        title: 'Крем-суп из тыквы и моркови',
-        mealType: 'Обед',
-        cookTime: '25 мин',
-        difficulty: 'Легко',
-        kcal: 310, protein: 8, fat: 10, carbs: 45,
-        appliance: 'blender',
-        allergens: [],
-        dislikes: ['тыква', 'морковь', 'суп'],
-        promoStore: 'perekrestok',
-        promoLabel: 'Выгодно −20%',
-        emoji: '🎃',
-        bannerBg: 'from-orange-100 to-yellow-100',
-        ingredients: [
-          { name: 'Тыква очищенная', amount: '250 г', price: 38 },
-          { name: 'Морковь', amount: '1 шт.', price: 16 },
-          { name: 'Лук репчатый', amount: '0.5 шт.', price: 8 },
-          { name: 'Сливки 10%', amount: '60 мл', price: 25 }
-        ],
-        steps: [
-          { text: 'Нарежьте тыкву, морковь и лук, отварите в небольшом количестве воды до мягкости.', timerSec: 900 },
-          { text: 'Измельчите овощи погружным блендером с добавлением сливок до кремовой текстуры.', timerSec: 120 }
-        ]
-      },
-      {
         id: 'r6', batchCookable: false, servGrams: 260,
-        title: 'Хрустящие куриные наггетсы в аэрогриле',
+        tags: ['quick', 'hearty'],
+        title: 'Хрустящие куриные стрипсы в аэрогриле',
         mealType: 'Ужин',
-        cookTime: '18 мин',
+        cookTime: '15 мин', cookMinutes: 15,
         difficulty: 'Легко',
         kcal: 460, protein: 38, fat: 16, carbs: 38,
         appliance: 'airfryer',
         allergens: ['Глютен', 'Яйца'],
         dislikes: ['курица', 'наггетсы'],
         promoStore: 'pyaterochka',
-        promoLabel: 'Суперцена',
+        promoLabel: 'Быстро',
         emoji: '🍗',
         bannerBg: 'from-yellow-100 to-red-100',
         ingredients: [
@@ -328,14 +530,15 @@
         ],
         steps: [
           { text: 'Нарежьте куриное филе брусочками, обмакните во взбитое яйцо и обваляйте в сухарях.', timerSec: 240 },
-          { text: 'Готовьте в аэрогриле при 190 °C до золотистой корочки.', timerSec: 720 }
+          { text: 'Готовьте в аэрогриле при 190 °C до золотистой корочки.', timerSec: 660 }
         ]
       },
       {
         id: 'r7', batchCookable: true, batchDays: 3, servGrams: 390,
+        tags: ['hearty'],
         title: 'Плов с курицей и специями в мультиварке',
         mealType: 'Ужин',
-        cookTime: '35 мин',
+        cookTime: '35 мин', cookMinutes: 35,
         difficulty: 'Легко',
         kcal: 540, protein: 31, fat: 15, carbs: 68,
         appliance: 'multicooker',
@@ -357,66 +560,125 @@
         ]
       },
       {
-        id: 'r8', batchCookable: false, servGrams: 240,
-        title: 'Омлет с томатами и зеленью',
-        mealType: 'Завтрак',
-        cookTime: '12 мин',
-        difficulty: 'Легко',
-        kcal: 320, protein: 21, fat: 23, carbs: 8,
-        appliance: 'stove',
-        allergens: ['Яйца', 'Лактоза'],
-        dislikes: ['яйца', 'омлет', 'помидоры', 'томаты'],
-        promoStore: 'dixy',
-        promoLabel: 'Акция дня',
-        emoji: '🍳',
-        bannerBg: 'from-red-100 to-orange-100',
+        id: 'r17', batchCookable: false, servGrams: 360,
+        tags: ['festive', 'hearty', 'oven'],
+        title: 'Праздничная утиная грудка или стейк из индейки с запечённым картофелем и розмарином',
+        mealType: 'Ужин',
+        cookTime: '45 мин', cookMinutes: 45,
+        difficulty: 'Средне',
+        kcal: 640, protein: 44, fat: 28, carbs: 49,
+        appliance: 'oven',
+        allergens: [],
+        dislikes: ['индейка', 'утка', 'картофель', 'розмарин'],
+        promoStore: 'perekrestok',
+        promoLabel: 'Праздничное меню',
+        emoji: '🥂',
+        bannerBg: 'from-amber-100 via-rose-100 to-purple-100',
         ingredients: [
-          { name: 'Яйцо куриное', amount: '3 шт.', price: 36 },
-          { name: 'Томаты черри', amount: '6 шт.', price: 35 },
-          { name: 'Молоко 2.5%', amount: '50 мл', price: 6 },
-          { name: 'Свежая зелень', amount: '10 г', price: 14 }
+          { name: 'Стейк индейки или утиная грудка', amount: '220 г', price: 195 },
+          { name: 'Картофель беби', amount: '200 г', price: 38 },
+          { name: 'Розмарин и чеснок', amount: '10 г', price: 22 },
+          { name: 'Брусничный или ягодный соус', amount: '40 г', price: 35 }
         ],
         steps: [
-          { text: 'Взбейте яйца с молоком и солью, нарежьте томаты и зелень.', timerSec: 120 },
-          { text: 'Вылейте массу на разогретую сковороду, добавьте томаты и готовьте под крышкой.', timerSec: 360 }
+          { text: 'Замаринуйте стейки с чесноком, солью, перцем и розмарином на 10 минут.', timerSec: 600 },
+          { text: 'Выложите картофель беби с маслом в форму и поставьте в духовку при 200 °C на 20 минут.', timerSec: 1200 },
+          { text: 'Быстро обжарьте стейк по 2 минуты с каждой стороны для корочки, переложите к картофелю и доведите до готовности 12 минут. Подавайте с ягодным соусом.', timerSec: 720 }
         ]
       },
       {
-        id: 'r9', batchCookable: true, batchDays: 3, servGrams: 370,
-        title: 'Макароны с тушёной говядиной и томатами',
-        mealType: 'Обед',
-        cookTime: '28 мин',
+        id: 'r18', batchCookable: false, servGrams: 370,
+        tags: ['festive', 'hearty'],
+        title: 'Сливочная паста с креветками, чесноком и пармезаном',
+        mealType: 'Ужин',
+        cookTime: '20 мин', cookMinutes: 20,
         difficulty: 'Легко',
-        kcal: 560, protein: 34, fat: 17, carbs: 64,
+        kcal: 590, protein: 34, fat: 23, carbs: 60,
         appliance: 'stove',
-        allergens: ['Глютен'],
-        dislikes: ['макароны', 'говядина', 'томаты'],
-        promoStore: 'perekrestok',
-        promoLabel: 'Выгодно',
-        emoji: '🍝',
-        bannerBg: 'from-rose-100 to-red-100',
+        allergens: ['Глютен', 'Лактоза', 'Рыба и морепродукты'],
+        dislikes: ['креветки', 'морепродукты', 'паста', 'макароны', 'сливки', 'сыр'],
+        promoStore: 'vkusvill',
+        promoLabel: 'Особый вечер',
+        emoji: '🍤',
+        bannerBg: 'from-pink-100 to-amber-100',
         ingredients: [
-          { name: 'Макароны из твёрдых сортов', amount: '90 г', price: 21 },
-          { name: 'Говядина мякоть', amount: '150 г', price: 115 },
-          { name: 'Томатный соус', amount: '80 г', price: 24 }
+          { name: 'Королевские креветки очищенные', amount: '160 г', price: 220 },
+          { name: 'Паста феттуччине', amount: '90 г', price: 28 },
+          { name: 'Сливки 20%', amount: '100 мл', price: 38 },
+          { name: 'Сыр Пармезан', amount: '25 г', price: 42 }
         ],
         steps: [
-          { text: 'Отварите макароны в подсоленной воде до состояния al dente.', timerSec: 540 },
-          { text: 'Обжарьте говядину, добавьте томатный соус и потушите до мягкости, затем смешайте с макаронами.', timerSec: 900 }
+          { text: 'Отварите пасту феттуччине в подсоленной воде до состояния al dente.', timerSec: 480 },
+          { text: 'Обжарьте креветки с зубчиком чеснока 2 минуты, влейте сливки, добавьте тёртый пармезан и соедините с пастой.', timerSec: 240 }
         ]
       },
+      {
+        id: 'r19', batchCookable: false, servGrams: 310,
+        tags: ['quick', 'healthy'],
+        title: 'Тёплый салат с курицей гриль, черри и моцареллой',
+        mealType: 'Ужин',
+        cookTime: '12 мин', cookMinutes: 12,
+        difficulty: 'Легко',
+        kcal: 390, protein: 37, fat: 21, carbs: 11,
+        appliance: 'stove',
+        allergens: ['Лактоза'],
+        dislikes: ['курица', 'сыр', 'моцарелла', 'помидоры', 'салат'],
+        promoStore: 'pyaterochka',
+        promoLabel: 'За 12 минут',
+        emoji: '🥙',
+        bannerBg: 'from-teal-100 to-lime-100',
+        ingredients: [
+          { name: 'Куриное филе', amount: '160 г', price: 72 },
+          { name: 'Томаты черри', amount: '6 шт.', price: 35 },
+          { name: 'Сыр Моцарелла мини', amount: '60 г', price: 48 },
+          { name: 'Салатный микс', amount: '50 г', price: 35 }
+        ],
+        steps: [
+          { text: 'Нарежьте куриное филе тонкими ломтиками и обжарьте на сковороде-гриль по 3 минуты с каждой стороны.', timerSec: 360 },
+          { text: 'Выложите на салатный микс тёплую курицу, половинки черри и шарики моцареллы, сбрызните оливковым маслом.', timerSec: 120 }
+        ]
+      },
+      {
+        id: 'r20', batchCookable: false, servGrams: 320,
+        tags: ['quick', 'healthy'],
+        title: 'Гречневая лапша соба с овощами и яйцом',
+        mealType: 'Ужин',
+        cookTime: '13 мин', cookMinutes: 13,
+        difficulty: 'Легко',
+        kcal: 420, protein: 18, fat: 13, carbs: 57,
+        appliance: 'stove',
+        allergens: ['Яйца'],
+        dislikes: ['лапша', 'соба', 'морковь', 'яйца'],
+        promoStore: 'lenta',
+        promoLabel: 'Быстрый ужин',
+        emoji: '🥢',
+        bannerBg: 'from-indigo-100 to-sky-100',
+        ingredients: [
+          { name: 'Лапша соба гречневая', amount: '80 г', price: 34 },
+          { name: 'Морковь', amount: '0.5 шт.', price: 10 },
+          { name: 'Перец сладкий', amount: '0.5 шт.', price: 24 },
+          { name: 'Яйцо куриное', amount: '1 шт.', price: 12 }
+        ],
+        steps: [
+          { text: 'Отварите гречневую лапшу 5 минут и промойте холодной водой.', timerSec: 300 },
+          { text: 'Обжарьте соломку из моркови и перца 4 минуты, вбейте яйцо, перемешайте и прогрейте с лапшой.', timerSec: 300 }
+        ]
+      },
+
+      // --- ПЕРЕКУСЫ ---
       {
         id: 'r10', batchCookable: false, servGrams: 230,
+        tags: ['quick', 'healthy'],
         title: 'Салат с тунцом, яйцом и огурцом',
         mealType: 'Перекус',
-        cookTime: '10 мин',
+        cookTime: '10 мин', cookMinutes: 10,
         difficulty: 'Легко',
         kcal: 270, protein: 24, fat: 14, carbs: 9,
         appliance: 'microwave',
         allergens: ['Рыба и морепродукты', 'Яйца'],
         dislikes: ['тунец', 'рыба', 'огурцы', 'яйца'],
         promoStore: 'lenta',
-        promoLabel: 'Скидка −20%',
+        promoLabel: 'Белковый',
         emoji: '🥗',
         bannerBg: 'from-teal-100 to-emerald-100',
         ingredients: [
@@ -431,26 +693,50 @@
       },
       {
         id: 'r11', batchCookable: false, servGrams: 250,
-        title: 'Быстрый рисовый пудинг в микроволновке',
+        tags: ['quick', 'sweet'],
+        title: 'Смузи-боул с бананом, творогом и ягодами',
         mealType: 'Перекус',
-        cookTime: '8 мин',
+        cookTime: '5 мин', cookMinutes: 5,
         difficulty: 'Легко',
-        kcal: 290, protein: 9, fat: 7, carbs: 47,
-        appliance: 'microwave',
+        kcal: 280, protein: 16, fat: 6, carbs: 41,
+        appliance: 'blender',
         allergens: ['Лактоза'],
-        dislikes: ['рис', 'молоко'],
-        promoStore: 'pyaterochka',
-        promoLabel: 'Акция',
-        emoji: '🍮',
-        bannerBg: 'from-purple-100 to-amber-100',
+        dislikes: ['банан', 'творог', 'ягоды'],
+        promoStore: 'vkusvill',
+        promoLabel: 'За 5 минут',
+        emoji: '🫐',
+        bannerBg: 'from-purple-100 to-pink-100',
         ingredients: [
-          { name: 'Рис круглозёрный', amount: '60 г', price: 13 },
-          { name: 'Молоко 2.5%', amount: '180 мл', price: 19 },
-          { name: 'Мёд или подсластитель', amount: '1 ч. л.', price: 10 }
+          { name: 'Творог мягкий 5%', amount: '120 г', price: 42 },
+          { name: 'Банан', amount: '1 шт.', price: 24 },
+          { name: 'Ягоды замороженные', amount: '60 г', price: 35 }
         ],
         steps: [
-          { text: 'Смешайте промытый рис с молоком и щепоткой соли в глубокой миске для СВЧ.', timerSec: 90 },
-          { text: 'Готовьте в микроволновке на средней мощности, перемешивая каждые 2 минуты.', timerSec: 360 }
+          { text: 'Взбейте в блендере мягкий творог, банан и ягоды до густой кремовой консистенции.', timerSec: 90 }
+        ]
+      },
+      {
+        id: 'r21', batchCookable: false, servGrams: 210,
+        tags: ['quick', 'festive'],
+        title: 'Канапе с сыром, виноградом и крекерами',
+        mealType: 'Перекус',
+        cookTime: '7 мин', cookMinutes: 7,
+        difficulty: 'Легко',
+        kcal: 260, protein: 11, fat: 14, carbs: 23,
+        appliance: 'microwave',
+        allergens: ['Глютен', 'Лактоза'],
+        dislikes: ['сыр', 'виноград'],
+        promoStore: 'perekrestok',
+        promoLabel: 'Фуршет',
+        emoji: '🧀',
+        bannerBg: 'from-amber-100 to-purple-100',
+        ingredients: [
+          { name: 'Сыр полутвёрдый', amount: '60 г', price: 48 },
+          { name: 'Виноград без косточек', amount: '80 г', price: 32 },
+          { name: 'Крекеры злаковые', amount: '30 г', price: 16 }
+        ],
+        steps: [
+          { text: 'Нарежьте сыр кубиками, соберите мини-шпажки с виноградом и подавайте на злаковых крекерах.', timerSec: 240 }
         ]
       }
     ];
@@ -458,7 +744,7 @@
     const DAYS_RU = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 
     const state = {
-      activeTab: 'profile',
+      activeTab: 'plan',
       city: 'Москва',
       userCoords: null, // { lat, lon }
       locationStatus: 'Город по умолчанию: Москва',
@@ -467,6 +753,10 @@
       selectedStores: ['pyaterochka', 'magnit', 'perekrestok'],
       householdSize: 2,
       batchCooking: true,
+      wishesText: 'В субботу у меня праздник, но во все остальные дни не хочу тратить много времени на готовку',
+      isGeneratingRecipes: false,
+      recipeSourceStatus: 'Локальный каталог (добавьте RECIPES_ENDPOINT для генерации из сети)',
+      wishSummaryBadge: '',
       weeklyBudget: 4500,
       mealsPerDay: 3,
       allergens: ['Орехи'],
@@ -652,6 +942,104 @@
       };
     }
 
+    // =========================================================================
+    // РАЗБОР ПОЖЕЛАНИЙ ПОЛЬЗОВАТЕЛЯ НА НЕДЕЛЮ (СВОБОДНЫЙ ТЕКСТ + БЫСТРЫЕ ЧИПСЫ)
+    // Понимает: дни недели ("в субботу", "в пятницу", "на выходных", "в будни",
+    // "во все остальные дни") и стиль готовки ("праздник/гости/особый ужин",
+    // "быстро/не тратить много времени/15 минут", "лёгкое/пп/полезное", "сытное", "суп").
+    // =========================================================================
+    function parseUserWishes(text) {
+      const raw = (text || '').toLowerCase().trim();
+      const dayRules = DAYS_RU.map(() => ({
+        festive: false,
+        quickOnly: false,
+        healthy: false,
+        hearty: false,
+        soup: false
+      }));
+
+      if (!raw) {
+        return { dayRules, summary: '' };
+      }
+
+      const dayPatterns = [
+        { idx: 0, re: /понедельник|\bпн\b/ },
+        { idx: 1, re: /вторник|\bвт\b/ },
+        { idx: 2, re: /сред[ауе]|\bср\b/ },
+        { idx: 3, re: /четверг|\bчт\b/ },
+        { idx: 4, re: /пятниц[ауе]|\bпт\b/ },
+        { idx: 5, re: /суббот[ауе]|\bсб\b/ },
+        { idx: 6, re: /воскресен[ьяе]|\bвс\b/ }
+      ];
+
+      // Разбиваем фразу на смысловые части по союзам/знакам ("но", "а", ",", ";", ".")
+      const clauses = raw.split(/(?:,|;|\.|\bно\b|\bа\b)/).map(s => s.trim()).filter(Boolean);
+      const explicitlyTouchedDays = new Set();
+      let defaultRule = null;
+
+      clauses.forEach((clause) => {
+        const isFestive = /(праздник|празднич|гост[ией]|особ[ыой]|торжеств|романтич|день рожден|др\b|застол)/.test(clause);
+        const isQuick = /(быстр|не тратить|мало времени|минимум времени|лениво|на скорую|15 мин|10 мин|20 мин|некогда|прост[оые])/.test(clause);
+        const isHealthy = /(пп\b|лёгк|легк|полезн|диет|фитнес|без лишнего жира|зож)/.test(clause);
+        const isHearty = /(сытн|плотн|мясн|побольше)/.test(clause);
+        const isSoup = /(суп|первое|бульон)/.test(clause);
+
+        if (!isFestive && !isQuick && !isHealthy && !isHearty && !isSoup) return;
+
+        const targetDays = [];
+        dayPatterns.forEach(dp => {
+          if (dp.re.test(clause)) targetDays.push(dp.idx);
+        });
+        if (/выходн/.test(clause)) {
+          if (!targetDays.includes(5)) targetDays.push(5);
+          if (!targetDays.includes(6)) targetDays.push(6);
+        }
+        if (/будн/.test(clause)) {
+          [0, 1, 2, 3, 4].forEach(d => { if (!targetDays.includes(d)) targetDays.push(d); });
+        }
+
+        const isOtherDays = /(остальн|другие дни|все дни|каждый день|всю неделю)/.test(clause);
+
+        if (targetDays.length > 0 && !isOtherDays) {
+          targetDays.forEach(dIdx => {
+            explicitlyTouchedDays.add(dIdx);
+            if (isFestive) dayRules[dIdx].festive = true;
+            if (isQuick) dayRules[dIdx].quickOnly = true;
+            if (isHealthy) dayRules[dIdx].healthy = true;
+            if (isHearty) dayRules[dIdx].hearty = true;
+            if (isSoup) dayRules[dIdx].soup = true;
+          });
+        } else {
+          defaultRule = { festive: isFestive, quickOnly: isQuick, healthy: isHealthy, hearty: isHearty, soup: isSoup };
+        }
+      });
+
+      if (defaultRule) {
+        DAYS_RU.forEach((_, dIdx) => {
+          if (explicitlyTouchedDays.has(dIdx)) return;
+          if (defaultRule.festive) dayRules[dIdx].festive = true;
+          if (defaultRule.quickOnly) dayRules[dIdx].quickOnly = true;
+          if (defaultRule.healthy) dayRules[dIdx].healthy = true;
+          if (defaultRule.hearty) dayRules[dIdx].hearty = true;
+          if (defaultRule.soup) dayRules[dIdx].soup = true;
+        });
+      }
+
+      const festiveDays = DAYS_RU.filter((_, i) => dayRules[i].festive);
+      const quickDays = DAYS_RU.filter((_, i) => dayRules[i].quickOnly);
+      const parts = [];
+      if (festiveDays.length > 0) parts.push(`Праздник: ${festiveDays.join(', ')}`);
+      if (quickDays.length > 0) parts.push(`Быстро (≤15 мин): ${quickDays.length === 7 ? 'вся неделя' : quickDays.join(', ')}`);
+      if (parts.length === 0 && dayRules.some(r => r.healthy || r.hearty || r.soup)) {
+        parts.push('Учтены пожелания по стилю блюд');
+      }
+
+      return {
+        dayRules,
+        summary: parts.join(' • ')
+      };
+    }
+
     function isRecipeAllowed(recipe) {
       const dislikes = getDislikesList();
       const hasAllergen = recipe.allergens.some(a => state.allergens.includes(a));
@@ -663,7 +1051,7 @@
       return true;
     }
 
-    function pickMealForSlot(slotName, excludeIds = [], preferAppliance = null) {
+    function pickMealForSlot(slotName, excludeIds = [], preferAppliance = null, dayRule = null, usageCounts = {}) {
       const allowed = RECIPES_CATALOG.filter(isRecipeAllowed);
       let pool = allowed.filter(r => !excludeIds.includes(r.id));
 
@@ -675,23 +1063,43 @@
         if (snacksOrLight.length > 0) pool = snacksOrLight;
       }
 
-      if (preferAppliance) {
-        const appMatch = pool.filter(r => r.appliance === preferAppliance);
-        if (appMatch.length > 0) pool = appMatch;
-      }
-
       if (pool.length === 0) {
         pool = allowed.length > 0 ? allowed : RECIPES_CATALOG;
       }
 
-      // Предпочтение рецептам, где ингредиенты есть в холодильнике или акция в выбранном магазине
+      // Мягкая фильтрация по пожеланиям дня (праздник / быстро <= 16 мин)
+      if (dayRule) {
+        if (dayRule.festive && (slotName === 'Ужин' || slotName === 'Обед' || slotName === 'Перекус')) {
+          const festivePool = pool.filter(r => (r.tags || []).includes('festive'));
+          if (festivePool.length > 0) pool = festivePool;
+        }
+        if (dayRule.quickOnly && !dayRule.festive) {
+          const quickPool = pool.filter(r => (r.cookMinutes || 20) <= 16 || (r.tags || []).includes('quick'));
+          if (quickPool.length > 0) pool = quickPool;
+        }
+      }
+
+      // Оцениваем кандидатов: сильно штрафуем повторы за неделю и поощряем попадание в пожелания и остатки дома
       const scored = pool.map(r => {
-        let score = Math.random() * 10;
-        if (state.selectedStores.includes(r.promoStore)) score += 4;
+        let score = Math.random() * 6;
+        const timesUsed = usageCounts[r.id] || 0;
+        score -= timesUsed * 25; // Жёсткий анти-повтор для разнообразия меню
+
+        if (preferAppliance && r.appliance === preferAppliance) score += 2;
+        if (state.selectedStores.includes(r.promoStore)) score += 2;
+
         const pantryHits = r.ingredients.filter(ing =>
           state.pantry.some(p => ing.name.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(ing.name.toLowerCase()))
         ).length;
         score += pantryHits * 3;
+
+        if (dayRule) {
+          if (dayRule.festive && (r.tags || []).includes('festive')) score += 20;
+          if (dayRule.quickOnly && ((r.cookMinutes || 20) <= 16 || (r.tags || []).includes('quick'))) score += 16;
+          if (dayRule.healthy && (r.tags || []).includes('healthy')) score += 10;
+          if (dayRule.hearty && (r.tags || []).includes('hearty')) score += 10;
+          if (dayRule.soup && (r.tags || []).includes('soup')) score += 12;
+        }
         return { recipe: r, score };
       });
       scored.sort((a, b) => b.score - a.score);
@@ -711,6 +1119,218 @@
       return unit ? `${formatted} ${unit}` : formatted;
     }
 
+    function normalizeRecipe(raw, fallbackSlot = 'Обед', fallbackAppliance = 'stove') {
+      if (!raw || typeof raw !== 'object') return null;
+      const title = String(raw.title || '').trim();
+      if (!title) return null;
+
+      const allowedApps = APPLIANCES_LIST.map(a => a.id);
+      const appliance = allowedApps.includes(raw.appliance) ? raw.appliance : fallbackAppliance;
+      const cookMinutes = typeof raw.cookMinutes === 'number' && raw.cookMinutes > 0
+        ? Math.round(raw.cookMinutes)
+        : (parseInt(String(raw.cookTime || '20'), 10) || 20);
+
+      const ingredients = Array.isArray(raw.ingredients) && raw.ingredients.length > 0
+        ? raw.ingredients.map(ing => ({
+            name: String(ing.name || 'Ингредиент').trim(),
+            amount: String(ing.amount || '1 порция').trim(),
+            price: typeof ing.price === 'number' && ing.price >= 0 ? Math.round(ing.price) : 25
+          }))
+        : [{ name: title, amount: '1 порция', price: 60 }];
+
+      const steps = Array.isArray(raw.steps) && raw.steps.length > 0
+        ? raw.steps.map(st => {
+            if (typeof st === 'string') return { text: st, timerSec: null };
+            return {
+              text: String(st.text || 'Приготовьте блюдо согласно рецепту.').trim(),
+              timerSec: typeof st.timerSec === 'number' && st.timerSec > 0 ? Math.round(st.timerSec) : null
+            };
+          })
+        : [{ text: 'Приготовьте ингредиенты и соедините по вкусу.', timerSec: 300 }];
+
+      return {
+        id: String(raw.id || `dyn_${Math.random().toString(36).slice(2, 8)}`),
+        batchCookable: Boolean(raw.batchCookable),
+        batchDays: typeof raw.batchDays === 'number' && raw.batchDays >= 2 ? Math.min(4, Math.round(raw.batchDays)) : 2,
+        servGrams: typeof raw.servGrams === 'number' && raw.servGrams > 0 ? Math.round(raw.servGrams) : 320,
+        tags: Array.isArray(raw.tags) ? raw.tags.map(String) : [],
+        title,
+        mealType: String(raw.mealType || fallbackSlot),
+        cookTime: String(raw.cookTime || `${cookMinutes} мин`),
+        cookMinutes,
+        difficulty: String(raw.difficulty || 'Легко'),
+        kcal: typeof raw.kcal === 'number' ? Math.round(raw.kcal) : 400,
+        protein: typeof raw.protein === 'number' ? Math.round(raw.protein) : 24,
+        fat: typeof raw.fat === 'number' ? Math.round(raw.fat) : 14,
+        carbs: typeof raw.carbs === 'number' ? Math.round(raw.carbs) : 42,
+        appliance,
+        allergens: Array.isArray(raw.allergens) ? raw.allergens.map(String) : [],
+        dislikes: Array.isArray(raw.dislikes) ? raw.dislikes.map(d => String(d).toLowerCase()) : [],
+        promoStore: String(raw.promoStore || state.selectedStores[0] || 'pyaterochka'),
+        promoLabel: String(raw.promoLabel || 'Свежий подбор'),
+        emoji: String(raw.emoji || '🍽️'),
+        bannerBg: String(raw.bannerBg || 'from-emerald-100 to-teal-100'),
+        ingredients,
+        steps
+      };
+    }
+
+    function savePlanToCache(signature) {
+      try {
+        const compactPlan = state.weekPlan.map(d => ({
+          dayName: d.dayName,
+          dayRule: d.dayRule,
+          meals: d.meals.map(m => ({
+            slot: m.slot,
+            recipe: m.recipe,
+            isLeftover: m.isLeftover,
+            cookBatchDays: m.cookBatchDays,
+            batchId: m.batchId,
+            wishTag: m.wishTag
+          }))
+        }));
+        localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({
+          savedAt: Date.now(),
+          signature,
+          weekPlan: compactPlan,
+          wishSummaryBadge: state.wishSummaryBadge
+        }));
+      } catch (_) {}
+    }
+
+    function loadPlanFromCache(signature) {
+      try {
+        const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.signature === signature && Array.isArray(parsed.weekPlan) && parsed.weekPlan.length === 7) {
+          return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function buildContextPayload(extra = {}) {
+      const slots = state.mealsPerDay === 4
+        ? ['Завтрак', 'Обед', 'Перекус', 'Ужин']
+        : state.mealsPerDay === 2
+        ? ['Обед', 'Ужин']
+        : ['Завтрак', 'Обед', 'Ужин'];
+
+      return {
+        city: state.city,
+        householdSize: state.householdSize,
+        mealsPerDay: state.mealsPerDay,
+        slots,
+        batchCooking: state.batchCooking,
+        appliances: state.appliances,
+        allergens: state.allergens,
+        dislikes: getDislikesList(),
+        pantry: state.pantry,
+        wishesText: state.wishesText,
+        weeklyBudget: state.weeklyBudget,
+        ...extra
+      };
+    }
+
+    async function fetchRemoteMenuOrRecipe(payload) {
+      if (!RECIPES_ENDPOINT || !RECIPES_ENDPOINT.trim()) return null;
+      const headers = { 'Content-Type': 'application/json' };
+      if (RECIPES_API_KEY && RECIPES_API_KEY.trim()) {
+        headers['Authorization'] = `Bearer ${RECIPES_API_KEY.trim()}`;
+      }
+      const resp = await fetch(RECIPES_ENDPOINT.trim(), {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    }
+
+    async function generateWeekPlanAsync(forceRemote = false) {
+      const payload = buildContextPayload();
+      const sig = JSON.stringify(payload);
+
+      if (!forceRemote) {
+        const cached = loadPlanFromCache(sig);
+        if (cached) {
+          state.weekPlan = cached.weekPlan;
+          state.wishSummaryBadge = cached.wishSummaryBadge || parseUserWishes(state.wishesText).summary;
+          state.purchasedIds = {};
+          state.recipeSourceStatus = 'Из кэша (адаптивный подбор)';
+          render();
+          return;
+        }
+      }
+
+      // Сначала строим мгновенный локальный план, чтобы экран не был пустым
+      generateWeekPlan();
+
+      if (!RECIPES_ENDPOINT || !RECIPES_ENDPOINT.trim()) {
+        state.recipeSourceStatus = 'Локальный каталог (укажите RECIPES_ENDPOINT для генерации из сети)';
+        render();
+        return;
+      }
+
+      state.isGeneratingRecipes = true;
+      state.recipeSourceStatus = 'Подбираем рецепты в сети под ваши пожелания...';
+      render();
+
+      try {
+        const data = await fetchRemoteMenuOrRecipe({ mode: 'week_plan', ...payload });
+        const { dayRules, summary } = parseUserWishes(state.wishesText);
+        state.wishSummaryBadge = summary;
+
+        if (Array.isArray(data?.days) && data.days.length === 7) {
+          const slots = payload.slots;
+          const builtPlan = data.days.map((dObj, dIdx) => {
+            const rule = dayRules[dIdx] || { festive: false, quickOnly: false };
+            const rawMeals = Array.isArray(dObj?.meals) ? dObj.meals : [];
+            const meals = slots.map((slot, mIdx) => {
+              const foundRaw = rawMeals.find(rm => rm && rm.slot === slot) || rawMeals[mIdx] || {};
+              const fallbackApp = state.appliances[(dIdx + mIdx) % state.appliances.length] || 'stove';
+              const normRec = normalizeRecipe(foundRaw.recipe || foundRaw, slot, fallbackApp)
+                || pickMealForSlot(slot, [], fallbackApp, rule, {});
+
+              let wishTag = foundRaw.wishTag || '';
+              if (!wishTag) {
+                if (rule.festive && (normRec.tags || []).includes('festive')) wishTag = 'Праздничное';
+                else if (rule.quickOnly && ((normRec.cookMinutes || 20) <= 16 || (normRec.tags || []).includes('quick'))) wishTag = 'Быстро';
+              }
+
+              return {
+                slot,
+                recipe: normRec,
+                isLeftover: Boolean(foundRaw.isLeftover),
+                cookBatchDays: typeof foundRaw.cookBatchDays === 'number' && foundRaw.cookBatchDays > 1 ? foundRaw.cookBatchDays : 1,
+                batchId: foundRaw.batchId || `remote_${dIdx}_${mIdx}_${normRec.id}`,
+                wishTag
+              };
+            });
+
+            return {
+              dayName: DAYS_RU[dIdx],
+              dayRule: rule,
+              meals
+            };
+          });
+
+          state.weekPlan = builtPlan;
+          state.purchasedIds = {};
+          state.recipeSourceStatus = data.sourceLabel || 'Сгенерировано / найдено в сети';
+          savePlanToCache(sig);
+        } else {
+          state.recipeSourceStatus = 'Резервный подбор (неполный ответ API)';
+        }
+      } catch (_) {
+        state.recipeSourceStatus = 'Резервный каталог (сеть или API недоступны)';
+      } finally {
+        state.isGeneratingRecipes = false;
+        render();
+      }
+    }
+
     function generateWeekPlan() {
       const slots = state.mealsPerDay === 4
         ? ['Завтрак', 'Обед', 'Перекус', 'Ужин']
@@ -718,12 +1338,19 @@
         ? ['Обед', 'Ужин']
         : ['Завтрак', 'Обед', 'Ужин'];
 
-      const plan = DAYS_RU.map((dayName) => ({
+      const { dayRules, summary } = parseUserWishes(state.wishesText);
+      state.wishSummaryBadge = summary;
+
+      const plan = DAYS_RU.map((dayName, dIdx) => ({
         dayName,
-        meals: slots.map((slot) => ({ slot, recipe: null, isLeftover: false, cookBatchDays: 1, batchId: null }))
+        dayRule: dayRules[dIdx],
+        meals: slots.map((slot) => ({ slot, recipe: null, isLeftover: false, cookBatchDays: 1, batchId: null, wishTag: '' }))
       }));
 
-      // Сначала раскладываем блюда с готовкой впрок (кастрюля / противень на 2-3 дня)
+      const usageCounts = {};
+
+      // Сначала раскладываем блюда с готовкой впрок (кастрюля / противень на 2-3 дня),
+      // пропуская праздничные дни и дни с жёстким запросом "только быстрая готовка"
       if (state.batchCooking) {
         const batchCandidates = RECIPES_CATALOG.filter(r => isRecipeAllowed(r) && r.batchCookable);
         const targetSlots = ['Обед', 'Ужин'].filter(s => slots.includes(s));
@@ -734,41 +1361,67 @@
           const usedBatchIds = [];
 
           while (dayCursor < DAYS_RU.length) {
-            const rec = pickMealForSlot(slot, usedBatchIds, null);
-            if (!rec || !batchCandidates.some(b => b.id === rec.id)) break;
-            usedBatchIds.push(rec.id);
+            const rule = dayRules[dayCursor];
+            if (rule.festive || rule.quickOnly) {
+              dayCursor += 1;
+              continue;
+            }
 
-            const span = Math.min(rec.batchDays || 2, DAYS_RU.length - dayCursor);
+            const rec = pickMealForSlot(slot, usedBatchIds, null, rule, usageCounts);
+            if (!rec || !batchCandidates.some(b => b.id === rec.id)) {
+              dayCursor += 1;
+              continue;
+            }
+            usedBatchIds.push(rec.id);
+            usageCounts[rec.id] = (usageCounts[rec.id] || 0) + 1;
+
+            // Ограничиваем серию, чтобы не залезть на праздничный день
+            let maxSpan = rec.batchDays || 2;
+            for (let check = 1; check < maxSpan; check++) {
+              if (dayCursor + check >= DAYS_RU.length || dayRules[dayCursor + check]?.festive || dayRules[dayCursor + check]?.quickOnly) {
+                maxSpan = check;
+                break;
+              }
+            }
             const batchId = `batch_${slot}_${dayCursor}_${rec.id}`;
 
-            for (let k = 0; k < span; k++) {
+            for (let k = 0; k < maxSpan; k++) {
               plan[dayCursor + k].meals[slotIdx] = {
                 slot,
                 recipe: rec,
                 isLeftover: k > 0,
-                cookBatchDays: span,
-                batchId
+                cookBatchDays: maxSpan,
+                batchId,
+                wishTag: ''
               };
             }
-            dayCursor += span;
+            dayCursor += maxSpan;
           }
         });
       }
 
-      // Дозаполняем остальные слоты (завтраки, перекусы и свободные обеды/ужины)
+      // Дозаполняем остальные слоты (завтраки, перекусы, праздничные и быстрые дни)
       plan.forEach((day, dayIdx) => {
+        const rule = dayRules[dayIdx];
         const usedToday = day.meals.filter(m => m.recipe).map(m => m.recipe.id);
         day.meals.forEach((m, mIdx) => {
           if (m.recipe) return;
           const preferApp = state.appliances[(dayIdx + mIdx) % state.appliances.length];
-          const rec = pickMealForSlot(m.slot, usedToday, preferApp);
+          const rec = pickMealForSlot(m.slot, usedToday, preferApp, rule, usageCounts);
           usedToday.push(rec.id);
+          usageCounts[rec.id] = (usageCounts[rec.id] || 0) + 1;
+
+          let wishTag = '';
+          if (rule.festive && (rec.tags || []).includes('festive')) wishTag = 'Праздничное';
+          else if (rule.quickOnly && ((rec.cookMinutes || 20) <= 16 || (rec.tags || []).includes('quick'))) wishTag = 'Быстро';
+
           day.meals[mIdx] = {
             slot: m.slot,
             recipe: rec,
             isLeftover: false,
             cookBatchDays: 1,
-            batchId: `single_${dayIdx}_${mIdx}_${rec.id}`
+            batchId: `single_${dayIdx}_${mIdx}_${rec.id}`,
+            wishTag
           };
         });
       });
@@ -781,8 +1434,12 @@
       const day = state.weekPlan[dayIdx];
       if (!day) return;
       const currentMeal = day.meals[mealIdx];
+      const usageCounts = {};
+      state.weekPlan.forEach(d => d.meals.forEach(cell => {
+        if (cell.recipe) usageCounts[cell.recipe.id] = (usageCounts[cell.recipe.id] || 0) + 1;
+      }));
       const excludeIds = day.meals.map(m => m.recipe?.id).filter(Boolean);
-      const nextRecipe = pickMealForSlot(currentMeal.slot, excludeIds);
+      const nextRecipe = pickMealForSlot(currentMeal.slot, excludeIds, null, day.dayRule, usageCounts);
 
       if (state.batchCooking && currentMeal.batchId) {
         const targetBatchId = currentMeal.batchId;
@@ -1338,16 +1995,54 @@
     function renderPlanTab() {
       return `
         <div class="space-y-4 pb-6">
+          <!-- Пожелания к меню на неделю (свободный текст) -->
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-900">Пожелания к рациону</span>
+              ${state.wishSummaryBadge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">${state.wishSummaryBadge}</span>` : ''}
+            </div>
+            <textarea
+              id="input-wishes"
+              rows="2"
+              placeholder="Например: в субботу у меня праздник, но во все остальные дни не хочу тратить много времени на готовку"
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"
+            >${state.wishesText}</textarea>
+            <div class="flex flex-wrap gap-1.5">
+              ${[
+                { label: '⚡ Всё быстро (≤15 мин)', text: 'Всю неделю хочу готовить максимально быстро, не тратить много времени' },
+                { label: '🥂 Праздник в Сб + быстро в будни', text: 'В субботу у меня праздник, но во все остальные дни не хочу тратить много времени на готовку' },
+                { label: '🥗 Лёгкое ПП', text: 'Хочу лёгкое полезное ПП меню на всю неделю' },
+                { label: '🍲 С супами на обед', text: 'Хочу домашние супы на обед, а ужины быстрые' }
+              ].map(preset => `
+                <button
+                  type="button"
+                  data-wish-preset="${preset.text}"
+                  class="wish-preset-btn px-2 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-[10px] font-semibold text-slate-600 transition"
+                >
+                  ${preset.label}
+                </button>
+              `).join('')}
+            </div>
+            <button
+              id="btn-apply-wishes"
+              ${state.isGeneratingRecipes ? 'disabled' : ''}
+              class="w-full py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-60 active:scale-[0.99] text-white text-xs font-bold transition"
+            >
+              ${state.isGeneratingRecipes ? '⏳ Подбираем рецепты...' : 'Подобрать блюда под пожелания'}
+            </button>
+            <div class="text-[10px] text-slate-400 text-center">${state.recipeSourceStatus}</div>
+          </div>
+
           <div class="flex items-center justify-between bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100">
             <div>
-              <div class="text-xs text-slate-500">Рацион на 7 дней • ${state.city} • ${state.householdSize} чел.</div>
+              <div class="text-xs text-slate-500">Рацион на 7 дней • ${state.householdSize} чел.</div>
               <div class="text-sm font-bold text-slate-900">${state.mealsPerDay === 4 ? '4 приёма пищи в день' : `${state.mealsPerDay} приёма пищи в день`}${state.batchCooking ? ' • Впрок' : ''}</div>
             </div>
             <button
               id="btn-regen-plan"
               class="px-3 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold border border-brand-200 transition"
             >
-              ↻ Новая неделя
+              ↻ Перемешать
             </button>
           </div>
 
@@ -1356,7 +2051,11 @@
             return `
               <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-2.5">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <span class="text-sm font-extrabold text-slate-900">${day.dayName}</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-extrabold text-slate-900">${day.dayName}</span>
+                    ${day.dayRule?.festive ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">🥂 Праздничный день</span>` : ''}
+                    ${day.dayRule?.quickOnly && !day.dayRule?.festive ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">⚡ Быстрая готовка</span>` : ''}
+                  </div>
                   <span class="text-xs font-semibold text-slate-500">${dayKcal} ккал</span>
                 </div>
 
@@ -1378,6 +2077,8 @@
                               <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-brand-700">${m.slot}</span>
                                 <span class="text-[10px] text-slate-400">• ${m.isLeftover ? 'Разогреть • 5 мин' : r.cookTime}</span>
+                                ${m.wishTag === 'Праздничное' ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">🥂 Для праздника</span>` : ''}
+                                ${m.wishTag === 'Быстро' ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">⚡ Быстро</span>` : ''}
                                 ${m.cookBatchDays > 1 && !m.isLeftover ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">В кастрюле на ${m.cookBatchDays} дн.</span>` : ''}
                                 ${m.isLeftover ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">Из вчерашней кастрюли</span>` : ''}
                                 ${homeCount > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Дома: ${homeCount}</span>` : ''}
@@ -1427,19 +2128,15 @@
 
       return `
         <div class="space-y-4 pb-6">
-          <!-- Статус подключения каталогов магазинов -->
+          <!-- Сводка по списку продуктов -->
           <div class="bg-white rounded-2xl px-3.5 py-2.5 shadow-sm border border-slate-100 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-[11px] font-bold text-slate-800 truncate">${state.lastCatalogSyncText}</div>
-              <div class="text-[10px] text-slate-400 truncate">Обновляет цены и наличие по выбранным сетям</div>
+              <div class="text-xs font-bold text-slate-800">Что нужно докупить на неделю</div>
+              <div class="text-[10px] text-slate-400">Учтены семья (${state.householdSize} чел.), пожелания и продукты дома</div>
             </div>
-            <button
-              id="btn-sync-catalogs"
-              class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-[11px] font-semibold shrink-0 transition"
-              ${state.isSyncingCatalogs ? 'disabled' : ''}
-            >
-              ${state.isSyncingCatalogs ? '⏳' : '↻ Цены'}
-            </button>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 shrink-0">
+              Дома: ${state.pantry.length} поз.
+            </span>
           </div>
 
           <!-- Сводка по бюджету -->
@@ -1813,10 +2510,8 @@
         const b = document.getElementById(id);
         if (b) {
           b.addEventListener('click', () => {
-            generateWeekPlan();
-            syncSelectedStoresCatalogs(false);
             state.activeTab = 'plan';
-            render();
+            generateWeekPlanAsync(true);
           });
         }
       });
@@ -1913,14 +2608,29 @@
         });
       });
 
-      const btnSyncCatalogs = document.getElementById('btn-sync-catalogs');
-      if (btnSyncCatalogs) {
-        btnSyncCatalogs.addEventListener('click', () => syncSelectedStoresCatalogs(true));
+      const inputWishes = document.getElementById('input-wishes');
+      if (inputWishes) {
+        inputWishes.addEventListener('input', (e) => {
+          state.wishesText = e.target.value;
+        });
+      }
+
+      document.querySelectorAll('.wish-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.wishesText = btn.dataset.wishPreset;
+          generateWeekPlanAsync(true);
+        });
+      });
+
+      const btnApplyWishes = document.getElementById('btn-apply-wishes');
+      if (btnApplyWishes) {
+        btnApplyWishes.addEventListener('click', () => {
+          generateWeekPlanAsync(true);
+        });
       }
     }
 
     generateWeekPlan();
-    syncSelectedStoresCatalogs();
     render();
   </script>
 </body>
